@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test ADA — C3 y C4 Modalidad 0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--purple:#534AB7;--purple-light:#EEEDFE;--purple-dark:#3C3489;--green-bg:#EAF3DE;--green-b:#639922;--green-t:#27500A;--red-bg:#FCEBEB;--red-b:#A32D2D;--red-t:#501313;--border:#E0DED8;--text:#1a1a1a;--muted:#6b6b6b;--bg:#ffffff;--surf:#F7F7F5}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:#F0EEE8;color:var(--text);min-height:100vh;padding:2rem 1rem}
+.wrap{max-width:740px;margin:0 auto}
+.hdr{text-align:center;margin-bottom:2rem}
+.hdr h1{font-size:26px;font-weight:600;margin-bottom:6px}
+.hdr p{font-size:15px;color:var(--muted)}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1rem}
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:1rem}
+@media(max-width:500px){.cfg-grid{grid-template-columns:1fr}}
+.lbl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.radio-btn{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:14px;background:var(--bg);transition:border-color .15s,background .15s;user-select:none;margin-bottom:6px}
+.radio-btn:hover{background:var(--surf)}
+.radio-btn.active{border-color:var(--purple);background:var(--purple-light);color:var(--purple-dark);font-weight:500}
+.radio-btn input{display:none}
+.topic-sel{width:100%;padding:9px 12px;font-size:14px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236b6b6b' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:32px}
+.btn-start{width:100%;padding:12px;background:var(--purple);color:white;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;margin-top:6px;transition:background .15s}
+.btn-start:hover{background:var(--purple-dark)}
+.stats{display:flex;gap:8px;margin-bottom:1rem}
+.sbox{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center}
+.sval{font-size:22px;font-weight:600}
+.slbl{font-size:11px;color:var(--muted);margin-top:2px}
+.sc .sval{color:var(--green-t)}
+.sw .sval{color:var(--red-t)}
+.prog-wrap{margin-bottom:1.25rem}
+.prog-info{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+.prog-track{height:5px;background:var(--surf);border-radius:3px}
+.prog-fill{height:100%;background:var(--purple);border-radius:3px;transition:width .3s}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.03em}
+.tb0{background:#EEEDFE;color:#3C3489}
+.tb1{background:#E1F5EE;color:#085041}
+.tb2{background:#E6F1FB;color:#0C447C}
+.tb3{background:#FAEEDA;color:#633806}
+.tb4{background:#FAECE7;color:#712B13}
+.tb5{background:#EAF3DE;color:#27500A}
+.qmeta{font-size:12px;color:var(--muted);margin-bottom:8px}
+.qtext{font-size:15px;line-height:1.65;color:var(--text);margin-bottom:1.25rem}
+.qcode{font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:13px;background:#F4F3EF;border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:block;margin:10px 0;white-space:pre;overflow-x:auto;line-height:1.55;color:#2d2d2d}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:flex-start;gap:12px;text-align:left;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;font-size:14px;line-height:1.55;color:var(--text);cursor:pointer;transition:border-color .15s,background .15s,transform .1s;width:100%}
+.opt:hover:not(:disabled){background:var(--surf);border-color:#a0a0c0;transform:translateY(-1px)}
+.oletter{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border);font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;transition:background .15s,border-color .15s,color .15s}
+.opt.sel-ok{border-color:var(--green-b);background:var(--green-bg);color:var(--green-t)}
+.opt.sel-ok .oletter{background:var(--green-b);border-color:var(--green-b);color:#fff}
+.opt.sel-bad{border-color:var(--red-b);background:var(--red-bg);color:var(--red-t)}
+.opt.sel-bad .oletter{background:var(--red-b);border-color:var(--red-b);color:#fff}
+.opt.rev-ok{border-color:var(--green-b);background:var(--green-bg);color:var(--green-t)}
+.opt.rev-ok .oletter{background:var(--green-b);border-color:var(--green-b);color:#fff}
+.opt:disabled{cursor:default;transform:none}
+.oicon{margin-left:auto;font-size:18px;flex-shrink:0;padding-top:2px}
+.exp{margin-top:1rem;padding:14px 16px;background:#F4F3EF;border-left:4px solid var(--purple);border-radius:0 8px 8px 0;font-size:14px;color:#3a3a4a;line-height:1.65;display:none}
+.exp.show{display:block}
+.exp strong{font-weight:600;color:var(--purple-dark)}
+.nav{display:flex;gap:10px;margin-top:1.25rem;align-items:center}
+.btn-n{padding:9px 20px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;background:var(--bg);color:var(--text);transition:background .15s}
+.btn-n:hover:not(:disabled){background:var(--surf)}
+.btn-n:disabled{opacity:.35;cursor:default}
+.btn-n.pri{background:var(--purple);color:#fff;border-color:var(--purple);margin-left:auto}
+.btn-n.pri:hover:not(:disabled){background:var(--purple-dark);border-color:var(--purple-dark)}
+.res-card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:2.5rem 2rem;text-align:center}
+.res-pct{font-size:64px;font-weight:700;line-height:1;margin-bottom:6px}
+.res-sub{font-size:16px;color:var(--muted);margin-bottom:6px}
+.res-msg{font-size:18px;font-weight:600;margin-bottom:1.75rem}
+.res-bd{display:flex;justify-content:center;gap:2rem;margin-bottom:2rem}
+.rbi{text-align:center}
+.rbi-val{font-size:28px;font-weight:700}
+.rbi-lbl{font-size:13px;color:var(--muted)}
+.res-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-r{padding:10px 24px;border-radius:9px;border:1.5px solid var(--border);font-size:15px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--text);transition:background .15s}
+.btn-r:hover{background:var(--surf)}
+.btn-r.pri{background:var(--purple);color:#fff;border-color:var(--purple)}
+.btn-r.pri:hover{background:var(--purple-dark)}
+.btn-r:disabled{opacity:.4;cursor:default}
+.hidden{display:none!important}
+.foot{text-align:center;font-size:12px;color:#aaa;margin-top:2rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h1>🧠 Test ADA — C3 y C4 Modalidad 0</h1>
+    <p>80 preguntas reales de los exámenes finales · Análisis y Diseño de Algoritmos 2025</p>
+  </div>
+
+  <div class="card" id="cfg">
+    <div class="cfg-grid">
+      <div>
+        <div class="lbl">Modo</div>
+        <label class="radio-btn active" id="lbl-all"><input type="radio" name="mode" value="all" checked onchange="selMode(this)">📋 Todas las preguntas</label>
+        <label class="radio-btn" id="lbl-r10"><input type="radio" name="mode" value="r10" onchange="selMode(this)">🎲 10 aleatorias</label>
+        <label class="radio-btn" id="lbl-wr"><input type="radio" name="mode" value="wr" onchange="selMode(this)">❌ Solo falladas</label>
+      </div>
+      <div>
+        <div class="lbl">Tema</div>
+        <select class="topic-sel" id="tsel">
+          <option value="all">Todos los temas</option>
+          <option value="0">1. Notación asintótica y complejidad</option>
+          <option value="1">2. Divide y Vencerás, ordenación y heaps</option>
+          <option value="2">3. Programación dinámica</option>
+          <option value="3">4. Algoritmos voraces</option>
+          <option value="4">5. Vuelta atrás y R&P</option>
+          <option value="5">6. El problema del laberinto</option>
+        </select>
+        <div style="margin-top:10px;font-size:13px;color:var(--muted);line-height:1.5">Las preguntas se mezclan aleatoriamente. Selecciona tu opción y se revela la correcta al instante.</div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="start()">Empezar el test →</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <div class="stats">
+      <div class="sbox"><div class="sval" id="s-tot">0</div><div class="slbl">total</div></div>
+      <div class="sbox"><div class="sval" id="s-don">0</div><div class="slbl">respondidas</div></div>
+      <div class="sbox sc"><div class="sval" id="s-ok">0</div><div class="slbl">correctas</div></div>
+      <div class="sbox sw"><div class="sval" id="s-ko">0</div><div class="slbl">falladas</div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="pg-txt">Pregunta 0 de 0</span><span id="pg-pct">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="pg-fill" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="qcard"></div>
+    <div class="nav">
+      <button class="btn-n" id="btn-prev" onclick="prevQ()" disabled>← Anterior</button>
+      <button class="btn-n" id="btn-cfg" onclick="goConfig()">⚙ Configurar</button>
+      <button class="btn-n pri hidden" id="btn-next" onclick="nextQ()">Siguiente →</button>
+      <button class="btn-n pri hidden" id="btn-fin" onclick="showResult()">Ver resultado →</button>
+    </div>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="res-card">
+      <div class="res-pct" id="r-pct"></div>
+      <div class="res-sub" id="r-sub"></div>
+      <div class="res-msg" id="r-msg"></div>
+      <div class="res-bd">
+        <div class="rbi"><div class="rbi-val" style="color:var(--green-t)" id="r-ok">0</div><div class="rbi-lbl">correctas</div></div>
+        <div class="rbi"><div class="rbi-val" style="color:var(--red-t)" id="r-ko">0</div><div class="rbi-lbl">falladas</div></div>
+        <div class="rbi"><div class="rbi-val" id="r-tot">0</div><div class="rbi-lbl">total</div></div>
+      </div>
+      <div class="res-btns">
+        <button class="btn-r pri" onclick="start()">🔄 Repetir</button>
+        <button class="btn-r" id="btn-wr" onclick="reviewWr()">❌ Repasar falladas</button>
+        <button class="btn-r" onclick="goConfig()">⚙ Configurar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">ADA 2025 · C3 y C4 Modalidad 0 · 80 preguntas · 6 temas</div>
+</div>
+
+<script>
+const T=['Notación asintótica','Divide y Vencerás','Programación dinámica','Algoritmos voraces','Vuelta atrás y R&P','Laberinto'];
+const TB=['tb0','tb1','tb2','tb3','tb4','tb5'];
+
+const Q=[
+// ══ TEMA 0: NOTACIÓN ASINTÓTICA (13 preguntas) ══
+{t:0,e:'C3·Q1',q:'Dada la siguiente función:\n<code>int exa(string &cad, int pri, int ult){\n  if (pri >= ult) return 1;\n  else if (cad[pri] == cad[ult])\n    return exa(cad, pri+1, ult-1);\n  else return 0;\n}</code>\n¿Cuál es su complejidad temporal asintótica en función de n = ult − pri + 1?',o:['O(log n)','O(n²)','O(n)'],c:2,ex:'Cada llamada reduce el rango en exactamente 2 (avanza pri y retrocede ult), así que la profundidad es ≈ n/2 con O(1) de trabajo por llamada → Θ(n), no Θ(log n). El tamaño se reduce de forma aditiva (constante), no por división.'},
+
+{t:0,e:'C3·Q3',q:'¿Cuál de las siguientes formulaciones expresa mejor el coste temporal asintótico de la siguiente función?\n<code>int f(int n) {\n  int count = 0;\n  for (int i = n; i > 0; i /= 2)\n    for (int j = 0; j < 2*i; j++)\n      count += 1;\n  return count;\n}</code>',o:['f(n) = Σᵢ₌₁^(log n) 4n·(1/2)ⁱ','f(n) = Σᵢ₌₀^(n/2) Σⱼ₌₀^(2i) 1','Ninguna de las otras dos opciones es correcta'],c:0,ex:'i toma los valores n, n/2, n/4, …, 1 (≈ log n términos) y para cada valor el bucle interior hace 2i iteraciones. La suma es Σ 2i para esos valores, que es una serie geométrica de razón 1/2 multiplicada por n — lo que captura la opción (a), convergente a Θ(n). La opción (b) describe una estructura completamente distinta, de tipo Θ(n²).'},
+
+{t:0,e:'C3·Q8',q:'Si el coste temporal de un algoritmo es T(n), ¿cuál de las siguientes situaciones es imposible?',o:['T(n)∈O(n) y T(n)∈Θ(n)','T(n)∈Ω(n) y T(n)∈Θ(n²)','T(n)∈Θ(n) y T(n)∈Ω(n²)'],c:2,ex:'(a) es posible: O(n) y Θ(n) juntos simplemente significan T(n)=Θ(n). (b) es posible: si T(n)∈Θ(n²), también está en Ω(n) — consistente. (c) es imposible: Θ(n) implica T(n)≤C·n para n grande, pero Ω(n²) exigiría T(n)≥c·n² — y n² crece más rápido que n, así que no pueden cumplirse a la vez.'},
+
+{t:0,e:'C3·Q9',q:'Asumiendo un modelo de computación en el que los números enteros pueden ser arbitrariamente grandes, ¿cuál es la complejidad temporal asintótica de la función factorial recursiva?',o:['Ninguna de las otras dos opciones es cierta','Θ(n)','Θ(log n)'],c:0,ex:'Con precisión arbitraria, n! tiene Θ(n log n) bits (por Stirling), así que cada multiplicación opera sobre números cada vez más grandes y ya no es O(1). El coste total es estrictamente mayor que Θ(n) y muy superior a Θ(log n) — ninguna de esas dos cotas es correcta.'},
+
+{t:0,e:'C3·Q13',q:'Se pretende obtener la complejidad temporal en el caso más desfavorable de la siguiente función:\n<code>int exa(vector<int>& v) {\n  int i, sum=0, n=v.size();\n  if (n>0) {\n    int j=n;\n    while (j>0 && sum<100) {\n      j = j/2;\n      sum = 0;\n      for (i=j; i<n; i++)\n        sum += v[i];\n    }\n    return j;\n  } else return -1;\n}</code>',o:['c_s(n) = n·Σ_{j=1}^{log n} Σ_{i=1}^{j} (1/2)ⁱ ∈ O(n log n)','Las otras dos opciones son ciertas','c_s(n) = Σ_{k=1}^{log n+1} (n − n/2ᵏ) ∈ O(n log n)'],c:1,ex:'j se va dividiendo por 2 (n, n/2, n/4, …) y para cada valor el bucle interior suma (n−j) elementos. Las opciones (a) y (c) son dos formas algebraicamente equivalentes de la misma cota Θ(n log n), así que ambas son correctas → (b) es la respuesta.'},
+
+{t:0,e:'C3·Q19',q:'¿Cuál es el coste temporal asintótico de la siguiente función?\n<code>int f(int n) {\n  int count = 0;\n  for (int i = n; i > 0; i -= 2)\n    for (int j = i; j > 0; j /= 2)\n      count += 1;\n  return count;\n}</code>',o:['O(n)','O(n log n)','O(log²n)'],c:1,ex:'El bucle exterior decrementa de forma aditiva (−2), dando Θ(n) iteraciones. Para cada una, el interior divide por 2, dando O(log i) ≤ O(log n). Producto: O(n log n). Trampa: no es O(log²n) — ese resultado solo sería correcto si AMBOS bucles fueran multiplicativos; aquí el exterior es lineal.'},
+
+{t:0,e:'C3·Q23',q:'Asumiendo un modelo de computación en el que el número de bits utilizados para representar enteros está acotado, ¿cuál es la complejidad temporal asintótica de la función factorial?',o:['En este caso no tiene sentido hablar de complejidad temporal asintótica','Θ(n)','Θ(log n)'],c:0,ex:'Con enteros de tamaño fijo (p.ej. 32/64 bits), factorial(n) desborda para n relativamente pequeño (≈13 en 32 bits): la función deja de calcular n! y produce un valor truncado sin sentido. Como el algoritmo deja de resolver el problema real para n grande, no tiene sentido hablar de su complejidad asintótica.'},
+
+{t:0,e:'C3·Q34',q:'Disponemos de dos funciones f(n) y g(n) tales que f∈O(g). ¿Puede existir un valor x para el que f(x) > g(x)?',o:['Sí, pero también existirá un n₀ tal que ∀n≥n₀ f(n)≤g(n)','Sí, y además es posible que el valor n₀ tal que ∀n≥n₀ f(n)≤g(n) no exista','No, no puede existir ese valor x'],c:1,ex:'f∈O(g) significa ∃c,n₀: ∀n≥n₀, f(n)≤c·g(n). La constante c puede ser mayor que 1, así que incluso para n≥n₀ es posible que f(n)>g(n) (solo se garantiza f(n)≤c·g(n)). Si c>1, puede que f(n)>g(n) para todo n, y entonces no existe ningún n₀ donde f(n)≤g(n) sin la constante.'},
+
+{t:0,e:'C3·Q36',q:'Sea g(n) = Σ_{j=0}^{log₂ n} n·4ʲ. Suponiendo n→∞, ¿cuál de las siguientes afirmaciones es cierta?',o:['g(n) ∈ O(n² log n²)','g(n) ∈ Ω(n²)','g(n) ∈ Θ(n²)'],c:1,ex:'La suma geométrica Σ4ʲ para j=0..log₂n es ≈ (4/3)·4^{log₂n} = (4/3)·n². Multiplicando por el factor n: g(n) ≈ (4/3)n³, es decir g(n)∈Θ(n³). Como n³ crece más rápido que n², g(n) sí es Ω(n²) — verdadera. Pero no es O(n² log n²) ni Θ(n²) (n³ supera ambas cotas).'},
+
+{t:0,e:'C4·Q5',q:'De las siguientes afirmaciones, o bien dos son verdaderas y una falsa, o bien dos son falsas y una verdadera. Marca la que (en este sentido) es distinta a las otras dos.',o:['O(nⁿ) ⊂ O(n!)','La complejidad temporal de Quicksort tomando pivote al azar es O(n²) y Ω(n log n)','O(3ⁿ) ⊂ O(2ⁿ)'],c:1,ex:'(a) es falsa: n! crece más despacio que nⁿ (n!=o(nⁿ)), así que O(nⁿ) no puede ser subconjunto de O(n!). (c) es falsa: 3ⁿ crece más rápido que 2ⁿ, así que O(3ⁿ)⊄O(2ⁿ). (b) es VERDADERA: Quicksort con pivote aleatorio sigue teniendo O(n²) en el peor caso y Ω(n log n) siempre. Como (a) y (c) son falsas y (b) verdadera, (b) es "la distinta".'},
+
+{t:0,e:'C4·Q6',q:'Si lím_{n→∞} g(n)/f(n) = 0, ¿cuál de las siguientes expresiones NO puede darse?',o:['f(n) ∉ Θ(g(n))','g(n) ∉ Θ(f(n))','g(n) ∈ Ω(f(n))'],c:2,ex:'El límite 0 significa g=o(f): g crece estrictamente más despacio que f. f∉Θ(g) y g∉Θ(f) son SIEMPRE ciertas (se dan siempre). Pero g∈Ω(f) exigiría g(n)≥c·f(n) para algún c>0 — imposible si g(n)/f(n)→0. Esa es la expresión que NO puede darse.'},
+
+{t:0,e:'C4·Q13',q:'Sea T(n) una función de complejidad temporal. ¿Cuál de las siguientes combinaciones es contradictoria según la definición de notación asintótica?',o:['T(n)∈Θ(n log n) ⟹ T(n)∈O(n log²n)','T(n)∈O(n³) y T(n)∈Ω(n²)','T(n)∈Θ(n) y T(n)∈O(√n)'],c:2,ex:'(a) es cierta (n log n = O(n log²n)), nada contradictorio. (b) es posible (p.ej. T(n)=n^2.5 cumple ambas). (c) SÍ es contradictorio: Θ(n) implica T(n)≥c·n para n grande, pero O(√n) implica T(n)≤C·√n; como n crece más rápido que √n, ambas no pueden cumplirse simultáneamente.'},
+
+{t:0,e:'C4·Q14',q:'De las siguientes afirmaciones, o bien dos son verdaderas y una falsa, o bien dos son falsas y una verdadera. Marca la que (en este sentido) es distinta a las otras dos.',o:['Θ(n log n) ⊂ O(n²)','O(n) ∩ Ω(n²) = ∅','Si T(n)∈Ω(n log n), entonces T(n)∈O(n log n)'],c:2,ex:'(a) es verdadera: n log n = O(n²) y hay funciones en O(n²) que no están en Θ(n log n) → inclusión estricta. (b) es verdadera: ninguna función puede ser a la vez O(n) y Ω(n²) para n grande. (c) es FALSA: Ω(n log n) solo da cota inferior; T(n)=n² está en Ω(n log n) pero no en O(n log n). Como (a) y (b) son verdaderas y (c) falsa, (c) es "la distinta".'},
+
+// ══ TEMA 1: DIVIDE Y VENCERÁS (17 preguntas) ══
+{t:1,e:'C3·Q6',q:'¿Cuál es el propósito principal de un Heap en el algoritmo de ordenación HeapSort?',o:['Permitir la extracción repetida del elemento máximo o mínimo de manera eficiente','Lograr una ordenación parcial del vector (algunos en posición correcta, otros no)','Facilitar la inserción eficiente de elementos en el nuevo vector ordenado'],c:0,ex:'El heap mantiene en la raíz el elemento máximo (o mínimo); tras extraerlo y recolocar el heap en O(log n), la raíz vuelve a ser el máximo del resto. HeapSort se basa en extraer repetidamente esa raíz. Las otras opciones describen efectos secundarios o estructuras distintas.'},
+
+{t:1,e:'C3·Q12',q:'En el algoritmo de Kruskal, ¿qué se selecciona en cada paso?',o:['El vértice con menor grado en el grafo','La arista de menor peso que conecta un vértice visitado con otro sin visitar','La arista de menor peso que no forma ciclos'],c:2,ex:'Kruskal recorre las aristas en orden creciente de peso y añade cada una al árbol de expansión si no forma ciclo con las ya elegidas (se comprueba con union-find). La opción (b) describe el criterio de Prim, no Kruskal.'},
+
+{t:1,e:'C3·Q24',q:'La búsqueda binaria puede considerarse una instancia del esquema:',o:['Divide y Vencerás','Programación dinámica','Algoritmo voraz'],c:0,ex:'En cada paso se compara con el elemento central y se descarta una mitad del vector, reduciendo el problema a un subproblema de tamaño n/2 — el patrón clásico de DyV, en su variante donde solo se resuelve recursivamente una de las dos mitades.'},
+
+{t:1,e:'C3·Q35',q:'¿Cuál de estos resultados de coste temporal asintótico es falso?',o:['La ordenación con Quicksort requiere en el peor caso un tiempo en Ω(n²)','La ordenación con Mergesort requiere en el peor caso un tiempo en Ω(n²)','La búsqueda binaria en vector ordenado requiere en el peor caso un tiempo en O(log n)'],c:1,ex:'(a) y (c) son correctas (Quicksort peor caso es Θ(n²)⊇Ω(n²); búsqueda binaria peor caso O(log n)). (b) es FALSA: Mergesort es Θ(n log n) en todos los casos — y n log n no es Ω(n²) (crece más despacio), así que decir que su peor caso está en Ω(n²) es incorrecto.'},
+
+{t:1,e:'C4·Q4',q:'¿Cuál de las siguientes formulaciones expresa mejor el número de llamadas recursivas que hace Quicksort en el mejor de los casos?',o:['Σᵢ₌₀ⁿ log n','Σᵢ₌₀^(log n) 2ⁱ','Σᵢ₌₀^(log n) 1'],c:1,ex:'En el mejor caso (particiones siempre equilibradas), el árbol de llamadas es un árbol binario completo de profundidad log n, con 2ⁱ llamadas en el nivel i. El total Σ2ⁱ para i=0..log n ≈ 2n−1 = Θ(n), que es la formulación correcta de (b).'},
+
+{t:1,e:'C4·Q7',q:'¿Qué hace la siguiente función?\n<code>void f(vector<int>&A) {\n  priority_queue<int> pq;\n  for (auto a : A) pq.push(a);\n  A.clear();\n  while (!pq.empty()) {\n    A.push_back(pq.top());\n    pq.pop();\n  }\n}</code>',o:['Nada, deja el vector como estaba','Ordena el vector A','Invierte el vector A'],c:1,ex:'priority_queue<int> es un max-heap por defecto: cada pop() extrae el mayor restante. Repetir esto va colocando los elementos de mayor a menor: el vector queda ordenado en orden descendente. No es simplemente "invertirlo" salvo que ya estuviera ordenado ascendentemente.'},
+
+{t:1,e:'C4·Q8',q:'¿Qué complejidad temporal tiene la siguiente función? (priority_queue<int> pq(begin(A), end(A)) construye un heap a partir de A)\n<code>void f(vector<int>&A) {\n  priority_queue<int> pq(begin(A), end(A));\n  A.clear();\n  while (!pq.empty()) {\n    A.push_back(pq.top());\n    pq.pop();\n  }\n}</code>',o:['Θ(n log n)','Θ(n²)','Ninguna de las otras dos opciones es correcta'],c:0,ex:'Construir el heap (heapify) a partir del vector cuesta Θ(n). Pero extraer los n elementos uno a uno, cada extracción Θ(log n), cuesta Θ(n log n). El término dominante es Θ(n log n).'},
+
+{t:1,e:'C4·Q9',q:'Quicksort con pivote el primer elemento vs. con pivote el elemento central: ¿cuál es la afirmación correcta?',o:['Ambas tienen la misma complejidad en el peor caso, lo que cambia es el caso mejor','Ambas versiones tienen las mismas complejidades en el mejor y peor caso','La versión con primer elemento tiene peor complejidad en el caso peor'],c:1,ex:'Tanto con pivote primer elemento como central, el caso peor (Θ(n²), partición siempre desequilibrada) y el caso mejor (Θ(n log n), partición equilibrada) son los mismos asintóticamente. Solo cambia qué entradas concretas provocan cada caso (p.ej. vector ya ordenado es el peor caso si el pivote es el primero).'},
+
+{t:1,e:'C4·Q15',q:'Dado un vector con n elementos que representa un árbol binario completo, ¿cuál es la complejidad temporal del mejor algoritmo para comprobar si los elementos están dispuestos formando un montículo (heap)?',o:['Θ(n)','Θ(log n)','Θ(n log n)'],c:0,ex:'Comprobar la propiedad de heap requiere verificar, para cada nodo interno, que es ≥ (o ≤) que sus hijos. Hay Θ(n) nodos internos y cada comprobación es O(1) — el mejor algoritmo es Θ(n). No hace falta ordenar nada (Θ(n log n)) ni basta con un único camino (Θ(log n)).'},
+
+{t:1,e:'C4·Q24',q:'Tenemos un vector con muchos valores distintos y desordenados. Queremos guardar el 5% de los valores más pequeños. Las alternativas son: (1) Quicksort; (2) construir heap y extraer; (3) Quickselect. Ordenando de mejor a peor eficiencia promedio, ¿cuál es el orden correcto?',o:['(1), (2), (3)','(2), (3), (1)','(3), (2), (1)'],c:2,ex:'Quickselect (3) localiza el percentil en O(n) esperado — el mejor. Un heap (2) se construye en O(n) y extraer el 5% cuesta O(n log n) pero con menor constante que ordenar todo. Quicksort (1) ordena el 100% del vector O(n log n) para aprovechar solo el 5%. Orden de mejor a peor: (3), (2), (1).'},
+
+{t:1,e:'C4·Q26',q:'Sumo una lista de n cantidades partiendo la lista en dos mitades, calculando su suma recursivamente y sumando los dos resultados. ¿Gano tiempo respecto a sumar una a una?',o:['No, el coste temporal es Θ(n log n)','Sí, el coste temporal se reduce a Θ(log n)','No, la complejidad del método propuesto es la misma que sumar secuencialmente'],c:2,ex:'La recurrencia es T(n)=2T(n/2)+1 (una suma final por llamada), que resuelve a Θ(n) — exactamente n−1 sumas en total, igual que sumar secuencialmente uno por uno. Cambiar el orden de las operaciones no reduce su número.'},
+
+{t:1,e:'C4·Q28',q:'¿Cuál de estos tres algoritmos de ordenación no opera directamente sobre el vector y necesita almacenamiento adicional?',o:['Mergesort','Heapsort','Quicksort'],c:0,ex:'Mergesort necesita un vector auxiliar para fusionar las mitades ordenadas — no es "in place". Quicksort y Heapsort reordenan los elementos directamente dentro del mismo vector mediante intercambios.'},
+
+{t:1,e:'C4·Q29',q:'Adaptamos Mergesort con un "superprocesador" que ordena 100 elementos en tiempo constante (base case < 100). ¿Cuál sería la complejidad del algoritmo?',o:['O(n log n)','O(n)','O(1)'],c:0,ex:'Aunque cambie el caso base (de tamaño 1 a tamaño <100, una constante), la profundidad del árbol de recursión sigue siendo Θ(log n) y el trabajo de fusión por nivel sigue siendo Θ(n). La complejidad asintótica sigue siendo O(n log n); la mejora es solo en la constante.'},
+
+{t:1,e:'C4·Q30',q:'La complejidad temporal del algoritmo Mergesort cuando se aplica a un vector de tamaño n es… (selecciona la más ajustada)',o:['Ω(n log n) y O(n²)','Θ(n log n)','Ω(n) y O(n²)'],c:1,ex:'Mergesort siempre divide exactamente por la mitad, sea cual sea la entrada, así que su complejidad es Θ(n log n) en el mejor, peor y caso promedio — a diferencia de Quicksort. Dar la cota como "Ω(n log n) y O(n²)" sería cierto pero no es la más ajustada posible.'},
+
+{t:1,e:'C4·Q33',q:'Sea el vector v[8] = {8, 6, 4, 5, 4, 3, 2, 2} (primer elemento en v[0]). ¿Cuál de las siguientes opciones es cierta?',o:['El vector v no es un montículo máximo porque v[3]=5 debe ser "flotado"','El vector v es un montículo máximo','El vector v no es un montículo máximo porque v[2]=4 debe ser "hundido"'],c:1,ex:'Comprobando: v[0]=8≥v[1]=6,v[2]=4 ✓; v[1]=6≥v[3]=5,v[4]=4 ✓; v[2]=4≥v[5]=3,v[6]=2 ✓; v[3]=5≥v[7]=2 ✓. Todas las relaciones padre≥hijo se cumplen: sí es un montículo máximo válido.'},
+
+{t:1,e:'C4·Q35',q:'Un algoritmo recursivo basado en el esquema divide y vencerás…',o:['…alcanza su máxima eficiencia cuando el problema de tamaño n se divide en a problemas de tamaño n/a','…nunca tendrá un coste temporal asintótico exponencial','Las dos anteriores son verdaderas'],c:0,ex:'(a) es la formulación "equilibrada" clásica (T(n)=aT(n/a)+f(n)): dividir en exactamente a subproblemas de tamaño n/a suele minimizar el coste. (b) es FALSA: existen esquemas de D&V con coste exponencial (p.ej. Fibonacci recursivo ingenuo, T(n)=2T(n−1)+O(1)).'},
+
+{t:1,e:'C4·Q37',q:'¿Cuál es el caso peor del algoritmo de ordenación Quicksort que toma el primer elemento como pivote?',o:['Cuando el pivote queda siempre en el centro tras particionar','Cuando debemos hundir el pivote hasta el fondo del montículo','Cuando el pivote queda siempre en uno de los dos extremos tras particionar'],c:2,ex:'Si cada partición deja al pivote en un extremo (0 elementos en un lado, n−1 en el otro), la recurrencia es T(n)=T(n−1)+O(n), que da Θ(n²): el peor caso. (a) describiría el mejor caso; (b) confunde con HeapSort.'},
+
+// ══ TEMA 2: PROGRAMACIÓN DINÁMICA (10 preguntas) ══
+{t:2,e:'C3·Q4',q:'Con respecto a la versión general (sin restricciones adicionales) del problema de la mochila sin fraccionamiento, dos afirmaciones son verdaderas y una es falsa. ¿Cuál difiere de las otras dos?',o:['…cumple la propiedad de subestructura óptima y por lo tanto se puede plantear una solución de divide y vencerás','…no se conoce ninguna reducción en subproblemas que cumpla el teorema de reducción','…tiene una solución eficiente utilizando programación dinámica'],c:2,ex:'(c) es la distinta (verdadera): la mochila 0/1 sí tiene solución pseudo-polinómica eficiente vía PD (tabla O(n·W)). (a) es falsa: subestructura óptima con subproblemas solapados no permite D&V puro eficiente. (b) es falsa: sí se conoce esa reducción, es la que sustenta dp[i][w].'},
+
+{t:2,e:'C3·Q10',q:'¿Cuál de estas afirmaciones es cierta?',o:['El valor óptimo de la mochila discreta es una cota superior del valor óptimo de la mochila continua correspondiente','El valor óptimo de la mochila continua es una cota superior del valor óptimo de la mochila discreta correspondiente','Las otras dos afirmaciones son falsas'],c:1,ex:'La versión continua (fraccionable) permite siempre al menos las mismas soluciones que la discreta (puede ajustar fracciones para aprovechar exactamente la capacidad), así que su óptimo nunca puede ser peor que el de la discreta. Por eso es cota superior del óptimo discreto.'},
+
+{t:2,e:'C3·Q16',q:'Dado el siguiente programa recursivo de Fibonacci, si se reescribe usando programación dinámica, ¿cuál es la complejidad espacial más ajustada?\n<code>int f(unsigned n) {\n  if (n == 0 || n == 1) return n;\n  return f(n-1) + f(n-2);\n}</code>',o:['O(1)','O(n²)','O(n)'],c:0,ex:'La versión iterativa de Fibonacci con PD solo necesita recordar los dos últimos valores calculados para obtener el siguiente — no hace falta toda una tabla. La complejidad espacial más ajustada es O(1) (memoria constante), aunque una implementación naíf con tabla completa usaría O(n).'},
+
+{t:2,e:'C3·Q22',q:'Sobre el esquema de programación dinámica, dos afirmaciones son verdaderas y una falsa. ¿Cuál difiere?',o:['Se apoya en el esquema de divide y vencerás, siendo una mejora de éste en términos de eficiencia','Es recomendable, aunque no imprescindible, que el problema cumpla con la condición de estructura óptima','Solo se refiere a la conversión de un algoritmo recursivo en iterativo para mejorar su eficiencia'],c:0,ex:'(a) es la FALSA: D&V exige que los subproblemas no se solapen; la PD se aplica precisamente cuando sí hay solapamiento. No es correcto decir que PD "se apoya" en D&V como simple "mejora de eficiencia" — son técnicas diferenciadas por ese matiz.'},
+
+{t:2,e:'C3·Q33',q:'En la resolución del problema de corte de tubos mediante programación dinámica, ¿qué relación hay entre memoización y PD iterativa respecto a los subproblemas resueltos?',o:['La memoización siempre resuelve menos subproblemas que la PD iterativa','La memoización, dependiendo de la instancia, puede resolver menos subproblemas que la PD iterativa','La memoización y la PD iterativa siempre resuelven los mismos subproblemas'],c:2,ex:'En corte de tubos, dp[i] = máx_{k=1..i}(precio[k]+dp[i−k]) depende de TODOS los subproblemas dp[0..i−1]. Por tanto, calcular dp[n] — ya sea top-down con memo o bottom-up iterativo — acaba resolviendo exactamente los mismos n+1 subproblemas en ambos casos.'},
+
+{t:2,e:'C4·Q10',q:'Queremos aplicar memoización a la siguiente función:\n<code>double f(double x) {\n  if (x <= 2) return x;\n  return f(sqrt(x - 1)) + f(sqrt(x - 2));\n}</code>\n¿Cuál sería un buen candidato para el almacén?',o:['vector<double> M(xMax + 1)','Ninguna de las otras dos opciones es correcta','vector<double, double> M(xMax + 1, xMax + 1)'],c:1,ex:'f(x) recibe un double y genera llamadas con valores reales (sqrt(x-1), sqrt(x-2)) que no son enteros consecutivos — no hay forma natural de indexar un vector por estos valores continuos. vector<double>M(xMax+1) solo serviría si x tomara valores enteros. Y vector<double,double> ni siquiera es una declaración válida en C++ para este fin. Haría falta algo tipo map<double,double>.'},
+
+{t:2,e:'C4·Q16',q:'En un algoritmo de programación dinámica, ¿cómo se indexan habitualmente los elementos del almacén (tabla)?',o:['Según el orden en que se visitan los nodos del árbol de llamadas recursivas','A partir de los parámetros que definen cada subproblema relevante del problema original','Mediante los valores concretos de los parámetros del problema que identifican unívocamente cada subproblema'],c:2,ex:'Cada celda dp[i][j] se accede directamente mediante los valores de los parámetros (p.ej. dp[5][12]) que identifican unívocamente ese subproblema — es indexación directa por valor. El "orden de visita" en un árbol de llamadas describe cómo se recorre, no cómo se indexa la tabla.'},
+
+{t:2,e:'C4·Q17',q:'En una implementación iterativa de programación dinámica, ¿por qué es importante el orden en que se rellenan las celdas del almacén?',o:['Porque determina la cantidad de memoria que se necesita reservar para la tabla','Porque cada celda puede depender de otras, y deben haberse calculado previamente','Porque se requiere seguir el mismo orden que tendría una ejecución recursiva con o sin memoización'],c:1,ex:'Antes de calcular dp[i][j] hace falta tener ya calculadas las celdas de las que depende. Si se rellenara en orden incorrecto, se leerían valores aún no calculados. El orden no determina la memoria reservada ni tiene por qué coincidir con un orden recursivo concreto — solo debe respetar las dependencias.'},
+
+{t:2,e:'C4·Q18',q:'En algunos algoritmos de programación dinámica es posible reducir el uso de memoria. ¿Cómo se consigue esto normalmente?',o:['Conservando únicamente las posiciones que contienen soluciones de subproblemas parte de la solución final','Conservando únicamente las posiciones del almacén que contienen soluciones óptimas','Conservando solo las posiciones necesarias en función de las dependencias entre subproblemas'],c:2,ex:'La reducción de memoria (p.ej. usar solo 2 filas en vez de toda una matriz) se basa en qué celdas siguen siendo necesarias para calcular las que faltan (dependencias futuras) — no en si la celda forma parte de la solución final ni en si su valor es "óptimo".'},
+
+{t:2,e:'C4·Q19',q:'¿Cuál de las siguientes afirmaciones describe correctamente una diferencia entre memoización (top-down) y PD iterativa (bottom-up)?',o:['La versión iterativa no necesita almacenar todos los resultados parciales','La versión con memoización solo resuelve los subproblemas que realmente necesita, según la instancia','La versión iterativa siempre es más eficiente que la versión con memoización'],c:1,ex:'La memoización (top-down) solo calcula un subproblema cuando se necesita por primera vez — para algunas instancias puede ser un subconjunto estricto de todos los posibles. La iterativa bottom-up suele rellenar toda la tabla, se necesite o no. (a) y (c) son falsas en general.'},
+
+// ══ TEMA 3: ALGORITMOS VORACES (8 preguntas) ══
+{t:3,e:'C3·Q21',q:'Respecto a los algoritmos voraces, ¿cuál de las siguientes afirmaciones es correcta?',o:['Siempre encuentran una solución, aunque no siempre sea óptima','Siempre hallan la mejor solución, aunque requieren mucho tiempo al explorar todas las posibilidades','Las otras dos afirmaciones son falsas'],c:2,ex:'(a) no es universal: para algunos problemas, un voraz sin posibilidad de reconsiderar decisiones puede quedarse "atascado" sin producir ninguna solución completa. (b) describe el comportamiento de la vuelta atrás/fuerza bruta, no un voraz (que nunca explora "todas las posibilidades"). Ambas son falsas como caracterización universal.'},
+
+{t:3,e:'C3·Q30',q:'En cuanto al problema del cambio (formar suma M con mínimo de monedas de conjunto C), ¿cuál de las afirmaciones es correcta?',o:['Es posible diseñar una solución divide y vencerás que siempre encuentra el valor óptimo','Es posible diseñar una solución voraz que siempre encuentra el valor óptimo','Las otras dos opciones son correctas'],c:0,ex:'El problema del cambio se puede resolver siempre correctamente mediante una recursión exhaustiva tipo D&V: para cada moneda c≤M, probar 1+resolver(M−c) y tomar el mínimo — fuerza bruta recursiva, ineficiente sin memo pero correcta siempre. Un voraz no siempre es óptimo — p.ej. con C={1,3,4} y M=6, el voraz da 4+1+1 (3 monedas) pero el óptimo es 3+3 (2 monedas).'},
+
+{t:3,e:'C3·Q40',q:'La solución voraz del problema de la mochila continua (objetos fraccionables) tiene una complejidad temporal asintótica de:',o:['O(log n)','O(n)','O(n log n)'],c:2,ex:'La solución voraz consiste en ordenar los objetos por ratio valor/peso — O(n log n) — y luego recorrerlos linealmente — O(n) — hasta llenar la capacidad. El término dominante es la ordenación: O(n log n).'},
+
+{t:3,e:'C4·Q20',q:'¿Cuál de las siguientes condiciones debe cumplirse para que un algoritmo voraz garantice encontrar una solución óptima?',o:['Que la mejor solución global se pueda construir a partir de decisiones óptimas locales','Que el número de subproblemas posibles sea polinómico','Que el problema pueda dividirse recursivamente en subproblemas independientes'],c:0,ex:'Esta es exactamente la propiedad que garantiza la optimalidad de un voraz: encadenar óptimos locales produzca el óptimo global. (b) y (c) describen condiciones más relacionadas con PD/D&V, no con la garantía de optimalidad voraz.'},
+
+{t:3,e:'C4·Q21',q:'¿Cuál de las siguientes situaciones indica que un problema probablemente NO se puede resolver correctamente con un algoritmo voraz?',o:['Cuando el problema establece que las decisiones no son irreversibles','Cuando el problema puede expresarse como una secuencia de decisiones','Cuando tomar siempre la mejor decisión local no garantiza una solución global óptima'],c:2,ex:'Es la negación directa de la condición de optimalidad voraz: si encadenar óptimos locales no compone el óptimo global, el voraz puede fallar. (a) y (b) no son señales de fallo — que las decisiones sean reversibles o no no es el criterio determinante.'},
+
+{t:3,e:'C4·Q22',q:'¿Cuál de las siguientes afirmaciones describe correctamente la diferencia entre las versiones continua y discreta del problema de la mochila?',o:['Ambas versiones pueden resolverse con un algoritmo voraz obteniendo soluciones óptimas','La versión continua puede resolverse con voraz, pero la discreta requiere PD para garantizar la optimalidad','La versión discreta se resuelve con voraz siempre que los valores de los pesos sean también discretos'],c:1,ex:'La mochila continua admite voraz óptimo (ordenar por ratio valor/peso). La discreta (0/1) en general no admite voraz óptimo, pero sí una solución eficiente pseudo-polinómica vía PD cuando los pesos son enteros. (a) y (c) son falsas.'},
+
+{t:3,e:'C4·Q34',q:'Tenemos un conjunto de n enteros positivos y queremos encontrar el subconjunto de tamaño m de suma mínima.',o:['Lo más adecuado sería usar ramificación y poda, aunque en el peor caso el coste sería exponencial','Habría que probar con todas las combinaciones posibles de m enteros; R&P no aporta nada sobre vuelta atrás','Una técnica voraz daría una solución óptima'],c:2,ex:'Para elegir m elementos de suma mínima entre n enteros positivos, basta ordenar y tomar los m menores — trivialmente óptimo y resoluble con un algoritmo voraz. No hace falta R&P ni probar combinaciones — el problema tiene estructura voraz directa.'},
+
+{t:3,e:'C4·Q39',q:'El esquema voraz…',o:['Puede que no encuentre una solución, pero si lo hace se garantiza que es la óptima','Las otras dos opciones son ambas falsas','Garantiza encontrar una solución a cualquier problema, aunque puede que no sea óptima'],c:1,ex:'(a) es falsa: un voraz que sí encuentra una solución no la garantiza óptima en general. (c) también es falsa de forma absoluta: "a cualquier problema" es demasiado fuerte — para algunos problemas el voraz puede no completar ninguna solución. Ambas son falsas como generalizaciones universales.'},
+
+// ══ TEMA 4: VUELTA ATRÁS Y R&P (22 preguntas) ══
+{t:4,e:'C3·Q2',q:'Al resolver el problema del "Viajante de comercio" mediante vuelta atrás, ¿cuál de estas cotas optimistas se espera que pode mejor el árbol de búsqueda?',o:['Se ordenan las aristas restantes de menor a mayor distancia y se calcula la suma de las k aristas más cortas, donde k es el número de saltos restantes','Se multiplica k por la distancia de la arista más corta restante, donde k es el número de saltos restantes','Se resuelve el resto del problema usando un voraz que añade cada vez el vértice más cercano al último añadido'],c:0,ex:'Para minimizar, la cota optimista debe ser una estimación inferior lo más ajustada posible. Sumar las k aristas globalmente más cortas (a) da una cota inferior más ajustada que "k × la arista más corta" (b, infravalora más, cota más floja). (c) usando un voraz da una cota pesimista (solución factible concreta), no optimista.'},
+
+{t:4,e:'C3·Q5',q:'En un algoritmo de vuelta atrás, ¿se podrían priorizar las expansiones de los nodos con mejor cota optimista de manera que el algoritmo siga siendo de vuelta atrás?',o:['No, ya no sería de vuelta atrás','Sí, pero a costa de aumentar considerablemente su complejidad temporal','Sí, basta con cambiar la estrategia de búsqueda'],c:0,ex:'La vuelta atrás se caracteriza por una exploración en profundidad (DFS). Si se reordenan las expansiones según la cota optimista, el algoritmo pasa a ser de ramificación y poda (usa cola de prioridad) — deja de ser "vuelta atrás" por definición, no es solo un "cambio de estrategia" menor.'},
+
+{t:4,e:'C3·Q7',q:'Si un algoritmo de R&P utiliza una cola de prioridad con un criterio inadecuado, ¿qué ocurrirá muy probablemente?',o:['Aumentará considerablemente el número de instancias que están en el caso peor','Seguirá siendo más eficiente que la vuelta atrás gracias al uso de la cola de prioridad','Las otras dos opciones son correctas'],c:0,ex:'Si el criterio de la cola de prioridad no ayuda a encontrar buenas cotas pesimistas pronto, las podas serán poco efectivas y el algoritmo se acercará a explorar casi todo el árbol — más instancias caerán en el caso peor (exponencial). No hay garantía de que siga siendo más eficiente que vuelta atrás.'},
+
+{t:4,e:'C3·Q15',q:'Respecto a los algoritmos de vuelta atrás, ¿cuál de las siguientes afirmaciones es correcta?',o:['Siempre encuentran una solución, aunque no siempre sea óptima','Siempre hallan la mejor solución, aunque requieren mucho tiempo al explorar todas las posibilidades','Las otras dos afirmaciones son falsas'],c:1,ex:'La vuelta atrás (sin podas) es esencialmente fuerza bruta: explora todo el árbol de soluciones posibles, por lo que siempre encuentra la óptima, al precio de un tiempo potencialmente exponencial. (a) describe más bien un voraz. Compárese con la pregunta análoga sobre voraces, donde la respuesta es "las otras dos son falsas".'},
+
+{t:4,e:'C3·Q18',q:'En la resolución del problema de la función compuesta mínima mediante vuelta atrás, ¿qué ocurriría si no se limitara la profundidad del árbol de llamadas recursivas con valor máximo M?',o:['El programa acabaría encontrando la solución óptima, pero a costa de complejidad temporal prohibitiva','Se podría conseguir que el programa siempre encontrara solución poniendo un 1 antes que un 0','Salvo en casos muy raros, el programa nunca acabaría'],c:2,ex:'El límite M existe precisamente para garantizar la terminación del algoritmo (acotar cuántas funciones se componen). Sin él, la recursión podría continuar indefinidamente (o desbordar la pila) en la inmensa mayoría de los casos, salvo configuraciones muy particulares.'},
+
+{t:4,e:'C3·Q26',q:'¿Cuál de estos criterios para ordenar la lista de nodos vivos permite resolver más rápido el problema de la función compuesta mínima?',o:['Búsqueda en anchura','Búsqueda en profundidad','Ambos criterios son válidos y no afectan al tiempo de ejecución'],c:0,ex:'Explorar por niveles (anchura/BFS) permite encontrar soluciones razonablemente buenas antes, habilitando podas más tempranas y efectivas que una exploración en profundidad pura, que podría "perderse" en una rama profunda poco prometedora antes de descubrir mejores alternativas.'},
+
+{t:4,e:'C3·Q27',q:'Respecto a la estrategia de ramificación y poda…',o:['Siempre produce algoritmos más eficientes que la vuelta atrás','La principal diferencia con la vuelta atrás es el uso de estrategias Least Cost','Las otras dos afirmaciones son ciertas'],c:1,ex:'"Least Cost" (explorar primero el nodo con mejor cota, normalmente la optimista) es precisamente el tipo de estrategia que distingue a R&P de la vuelta atrás (que sigue DFS). (a) es falsa: R&P no es siempre más eficiente — depende de las cotas/estrategia.'},
+
+{t:4,e:'C3·Q37',q:'En un problema de minimización mediante R&P:',o:['La cota pesimista parcial de un nodo tiene que ser siempre mayor o igual que la cota pesimista del nodo inicial','La cota pesimista parcial de un nodo tiene que ser siempre menor o igual que la mejor solución en curso','Ninguna de las otras dos opciones es correcta'],c:2,ex:'(a) no es una propiedad exigida: las cotas pesimistas de nodos descendientes no tienen por qué relacionarse así con la del nodo inicial. (b) tampoco: una cota pesimista puede ser peor que la mejor solución actual (no la mejora, pero sigue siendo válida). Ninguna de las dos es condición necesaria.'},
+
+{t:4,e:'C3·Q38',q:'Sobre el "Viajante de comercio" resuelto mediante vuelta atrás, dos afirmaciones son verdaderas y una falsa. ¿Cuál difiere?',o:['Aún con implementación sin cotas, es un problema con complejidad temporal abordable','El cálculo incremental del recorrido y el uso de cotas reducen notablemente la complejidad temporal en el peor caso','Las otras dos afirmaciones son falsas'],c:2,ex:'(a) es falsa: sin cotas, vuelta atrás para TSP explora (n−1)! permutaciones — claramente intratable. (b) también es falsa en sentido estricto: las cotas mejoran el rendimiento práctico/promedio, pero el peor caso teórico sigue siendo exponencial/factorial. Como ambas son falsas, (c) es la cierta.'},
+
+{t:4,e:'C3·Q39',q:'En un algoritmo de R&P, conforme se va completando un nodo, ¿qué ocurre con sus cotas?',o:['Su cota pesimista debería aproximarse a la mejor solución que puede obtenerse a partir de ese nodo','Su cota optimista debería aproximarse a la mejor solución que puede obtenerse a partir de ese nodo','Las otras dos afirmaciones son ciertas'],c:2,ex:'Al "completar" un nodo, su cota pesimista (una solución factible alcanzable) se aproxima al valor real porque quedan menos decisiones pendientes. Igualmente, la cota optimista (límite teórico ideal) se estrecha hacia ese mismo valor porque quedan menos grados de libertad. Ambas cotas convergen hacia el valor real al completar el nodo.'},
+
+{t:4,e:'C4·Q1',q:'En algoritmos de optimización basados en búsqueda, ¿cuál es el objetivo principal de calcular cotas pesimistas?',o:['Disponer de una solución factible que permita comparar y podar nodos futuros con peores cotas optimistas','Estimar el mejor coste posible alcanzable desde ese nodo, para decidir si vale la pena explorarlo','Determinar de antemano qué nodos alcanzarán la solución óptima sin necesidad de explorarlos'],c:0,ex:'La cota pesimista representa una solución factible concreta (no necesariamente óptima). Su utilidad principal es servir de referencia ("mejor solución conocida") contra la que comparar las cotas optimistas de otros nodos: si la cota optimista de un nodo es peor que esta referencia, ese nodo se puede podar. (b) describe el papel de la cota optimista.'},
+
+{t:4,e:'C4·Q2',q:'En el contexto de los algoritmos de búsqueda, ¿qué se entiende por "estrategia de búsqueda"?',o:['El criterio que garantiza explorar todos los nodos con posibilidades de formar parte de la solución óptima','El criterio por el que se descartan nodos mediante podas o cotas','El criterio que determina el orden en que se exploran los nodos del espacio de soluciones'],c:2,ex:'"Estrategia de búsqueda" se refiere específicamente al orden de exploración (p.ej. DFS, BFS, Least Cost/mejor cota primero) — no al criterio de poda (eso son las cotas) ni a una garantía de cobertura completa.'},
+
+{t:4,e:'C4·Q3',q:'Las soluciones factibles deben cumplir dos restricciones y queremos resolver el problema mediante vuelta atrás o R&P. ¿Cuál de las afirmaciones es cierta?',o:['La cota optimista usada para podar se puede basar en relajar una cualquiera de las dos restricciones','La cota optimista usada para podar se debe basar en relajar ambas restricciones simultáneamente','La cota optimista nunca se puede basar en la relajación de restricciones de las soluciones factibles'],c:0,ex:'Una técnica habitual para obtener cotas optimistas es relajar (ignorar/suavizar) una o más restricciones, resolviendo la versión relajada (más fácil) — el resultado es un límite que el problema original nunca podrá superar. Se puede relajar cualquiera de las restricciones, no es obligatorio relajar ambas a la vez.'},
+
+{t:4,e:'C4·Q11',q:'Respecto a la complejidad espacial, ¿cuál de las siguientes afirmaciones es correcta al comparar backtracking con R&P?',o:['Los algoritmos de R&P siempre consumen menos memoria que los de backtracking, ya que podan más soluciones','Ambos algoritmos requieren memoria exponencial en todos los casos','Los algoritmos de R&P pueden requerir más memoria que los de backtracking, ya que suelen implementar estrategias de búsqueda'],c:2,ex:'Backtracking (DFS puro) solo mantiene en memoria el camino actual (la profundidad del árbol). R&P, al usar una cola de prioridad, puede acumular muchos nodos "vivos" simultáneamente — por tanto puede requerir más memoria (no menos como dice (a), ni "siempre exponencial en todos los casos" como (b)).'},
+
+{t:4,e:'C4·Q12',q:'Respecto a la eficiencia temporal, ¿cuál de las siguientes afirmaciones es correcta al comparar backtracking con R&P?',o:['R&P siempre encuentra una solución óptima más rápido que backtracking','Con exactamente los mismos mecanismos de poda, ambos recorren exactamente las mismas ramas en todos los casos','Las otras dos opciones son ambas falsas'],c:2,ex:'(a) es falsa: R&P no siempre encuentra el óptimo más rápido — puede ir peor con criterio de cola inadecuado. (b) también es falsa: el orden de exploración (DFS vs cola de prioridad) afecta cuándo se descubre una buena cota pesimista, y eso afecta qué ramas se podan — mismo mecanismo de poda no implica mismas ramas exploradas.'},
+
+{t:4,e:'C4·Q25',q:'Sea un problema de optimización con n decisiones booleanas resuelto por vuelta atrás o R&P. ¿Cuál de las siguientes afirmaciones es correcta?',o:['La complejidad temporal será como mucho O(n log n) porque basta ordenar adecuadamente las decisiones','La complejidad temporal en el peor caso será O(n²) ya que se toman n decisiones binarias','Puede haber problemas para los que la complejidad será exponencial o peor; ninguna estrategia de poda puede garantizar que esto no ocurra'],c:2,ex:'El árbol de estados para n decisiones binarias tiene hasta 2ⁿ nodos. Aunque las podas ayudan en la práctica, no existe garantía teórica de que siempre reduzcan la complejidad por debajo de exponencial: el peor caso sigue siendo exponencial para ciertos problemas/instancias. (a) y (b) dan cotas polinómicas sin justificación.'},
+
+{t:4,e:'C4·Q27',q:'En R&P se usa una cola de prioridad para decidir el orden de expansión de nodos. ¿Puede ser que el valor por el cual se ordenan los nodos sea una cota pesimista del nodo?',o:['No, porque para podar necesitamos una cota optimista','No, porque una cota pesimista es típicamente el valor que se encuentra en una hoja que cuelga del nodo','Sí'],c:2,ex:'Aunque lo más habitual es ordenar la cola por la cota optimista (para explorar primero los nodos más prometedores), no hay ninguna restricción que impida usar la cota pesimista u otro criterio razonable como clave de ordenación — la elección del criterio de ordenación es un grado de libertad del diseño, distinto del mecanismo de poda.'},
+
+{t:4,e:'C4·Q31',q:'¿Se puede resolver mediante R&P un problema de selección discreta en el que cada una de las n decisiones se toma de un conjunto finito diferente?',o:['Sí, siempre','No. Las decisiones deben ser todas de la misma naturaleza','Sí, pero solo si las decisiones son todas binarias'],c:0,ex:'R&P (como vuelta atrás) puede aplicarse a cualquier problema de selección discreta enumerable, sin importar que cada decisión i se tome de un conjunto distinto — el árbol de estados simplemente tiene ramificación variable por nivel. No hay restricción de "homogeneidad" entre decisiones ni de "binariedad".'},
+
+{t:4,e:'C4·Q32',q:'¿Puede utilizarse relaciones de recurrencia para analizar la complejidad de un algoritmo de vuelta atrás?',o:['No, ya que siempre saldría una complejidad exponencial','No, las relaciones de recurrencia no se pueden aplicar en este caso','Sí'],c:2,ex:'El coste de un algoritmo de vuelta atrás (como cualquier algoritmo recursivo) se puede expresar y analizar mediante una relación de recurrencia T(n)=… — que la solución suela ser exponencial no significa que la técnica no se pueda aplicar; al contrario, es la herramienta estándar para demostrar esa complejidad exponencial.'},
+
+{t:4,e:'C4·Q36',q:'En el esquema de vuelta atrás, los mecanismos de poda basados en la mejor solución hasta el momento…',o:['…pueden eliminar vectores que representan posibles soluciones factibles','…garantizan que no se va a explorar todo el espacio de soluciones posibles','Las dos anteriores son verdaderas'],c:0,ex:'Estos mecanismos descartan ramas que, aunque podrían llevar a soluciones factibles, no podrían mejorar la mejor encontrada — sí eliminan (potenciales) soluciones factibles, aunque subóptimas. (b) es falsa: no hay garantía de que se deje de explorar todo el espacio (en el peor caso, ninguna poda surte efecto).'},
+
+{t:4,e:'C4·Q38',q:'En un algoritmo de búsqueda exhaustiva, ¿qué ocurre si la cota pesimista de un nodo se corresponde con una solución que no es factible?',o:['Que podría descartarse un nodo que conduce a la solución óptima','Nada especial, las cotas pesimistas no tienen por qué corresponderse con soluciones factibles','Que el algoritmo sería más lento pues se explorarían más nodos de los necesarios'],c:0,ex:'Si la cota pesimista no corresponde a una solución factible real (es un valor inválido), podría hacer creer al algoritmo que ya tiene una solución muy buena y podar otros nodos — incluyendo el que conduce al óptimo real. Es un riesgo de pérdida de corrección, no solo de eficiencia.'},
+
+{t:4,e:'C4·Q40',q:'En un algoritmo de optimización resuelto mediante R&P, ¿podría encontrarse la solución óptima sin haber alcanzado nunca un nodo hoja?',o:['Sí, pero esto solo podría ocurrir si se hace uso de cotas pesimistas','Sí, esto puede ocurrir incluso si no se hace uso de cotas pesimistas','No, los nodos hoja son los nodos completados y hay que visitar al menos uno para almacenarlo como mejor solución'],c:0,ex:'La cota pesimista de un nodo interno representa el valor de una solución factible completa — si esa cota coincide con el valor óptimo real, el algoritmo "conoce" el óptimo sin haber procesado formalmente ningún nodo hoja. Sin cotas pesimistas, no hay forma de "registrar" el valor de una solución completa sin llegar a una hoja.'},
+
+// ══ TEMA 5: LABERINTO (10 preguntas) ══
+{t:5,e:'C3·Q11',q:'Estamos resolviendo el laberinto (versión general) mediante R&P con cola de prioridad. Cada iteración: extraer nodo de máxima prioridad, expandirlo y para cada nodo expandido: comprobar factibilidad, actualizar solución con cota pesimista parcial, añadir a cola si prometedor. La mejor complejidad asintótica que se puede conseguir para una iteración del bucle principal es:',o:['O(1)','O(log n), siendo n el número de nodos en la cola','O(n), siendo n el número de nodos en la cola'],c:1,ex:'Cada iteración implica (1) extraer el nodo de máxima prioridad — O(log n) en un heap — y (2) insertar nodos expandidos en la cola si procede — también O(log n). El cuello de botella es O(log n) por las operaciones de heap: no hay estructura que dé extracción-del-máximo en O(1) con inserción eficiente, ni hace falta recorrer linealmente la cola O(n).'},
+
+{t:5,e:'C3·Q14',q:'¿Cuál es la complejidad temporal de la aproximación voraz a la solución de la versión restringida del problema del laberinto?',o:['O(n+m)','Las otras dos opciones son ambas ciertas','O(máx{n,m})'],c:1,ex:'La aproximación voraz al laberinto restringido recorre como mucho un camino de longitud proporcional a n+m, eligiendo en cada paso el movimiento más prometedor sin retroceder. Como n+m ≤ 2·máx{n,m}, las cotas O(n+m) y O(máx{n,m}) son asintóticamente equivalentes (difieren en un factor constante) — ambas son correctas → (b) es la respuesta.'},
+
+{t:5,e:'C3·Q17',q:'El mejor camino de salida encontrado hasta el momento es de longitud 100. Tenemos un nodo n con cota optimista 80 y cota pesimista 90. ¿Cuál de las afirmaciones es siempre cierta?',o:['Algo está mal pues la cota pesimista recién calculada no puede ser inferior a 100','Algo está mal pues la cota optimista recién calculada no puede ser inferior a 100','El nodo n podría formar parte de la solución y además, tenemos la certeza de que su cota pesimista es la mejor encontrada hasta el momento'],c:2,ex:'Mejor-solución-actual=100; cota_optimista(n)=80 (<100, así que n no se puede podar, es prometedor); cota_pesimista(n)=90 (solución factible desde n, con valor 90<100). Como 90<100, esta cota pesimista mejora la mejor conocida — se actualiza a 90. No hay inconsistencia: 80, 90 y 100 son perfectamente compatibles.'},
+
+{t:5,e:'C3·Q20',q:'Dada la versión restringida del laberinto m×n, queremos también la longitud del camino más corto entre el origen y cualquier casilla accesible. ¿Con qué complejidad temporal se puede obtener?',o:['Θ(m·n)','Ninguna de las otras dos opciones es correcta','Θ(3^(m+n))'],c:0,ex:'Calcular para cada casilla accesible la longitud del camino más corto desde el origen es justo lo que hace la PD iterativa de la versión restringida: rellenar toda la tabla dp[i][j] de tamaño m×n, cada celda en O(1) a partir de vecinos ya calculados → Θ(m·n).'},
+
+{t:5,e:'C3·Q25',q:'En la resolución del laberinto (versión general), el uso de una cota pesimista parcial sirve para:',o:['Evitar ciclos','Descartar nodos cuando se llega a una posición por un camino más largo que el mejor camino a esa posición','Mejorar la solución en curso antes de llegar a una hoja'],c:2,ex:'Al llegar a una casilla por cualquier camino, se puede calcular una cota pesimista parcial = camino recorrido + estimación de lo que falta. Esa cota representa una solución factible potencial que permite actualizar ("mejorar") la solución en curso antes de completar el camino hasta el destino (la "hoja"). (a) y (b) describen otros mecanismos distintos.'},
+
+{t:5,e:'C3·Q28',q:'En la versión restringida del laberinto resuelta mediante PD iterativa comenzando en la entrada, ¿qué representa el contenido de cada casilla (i,j) del almacén?',o:['La longitud del camino más corto desde esa casilla hasta el destino','La longitud del camino más corto que llega a esa casilla desde el origen','La longitud del camino más corto desde esa casilla hasta el destino, solo si forma parte del camino óptimo'],c:1,ex:'Si la PD iterativa empieza a rellenar desde la entrada (origen), las dependencias avanzan "hacia adelante" desde el origen: dp[i][j] representa el coste de llegar hasta (i,j) desde el origen. Si se empezara desde la salida, dp[i][j] representaría la distancia desde (i,j) hasta el destino.'},
+
+{t:5,e:'C3·Q29',q:'Resolvemos el laberinto mediante búsqueda y enumeración. Estamos en un nodo interno n situado en el nivel x del árbol de estados posibles. ¿Qué podemos decir acerca del valor de x?',o:['Es una cota pesimista de n','Es una cota optimista de n','Por sí solo, x no es cota, ni optimista ni pesimista'],c:1,ex:'x es el número de casillas recorridas hasta llegar a n. Cualquier camino de salida que pase por n tendrá como mínimo esas x casillas — es un límite inferior del coste de cualquier solución que pase por n, lo cual es la definición de cota optimista en minimización. No es cota pesimista: x no representa ninguna solución factible completa.'},
+
+{t:5,e:'C3·Q31',q:'Dada la versión general del laberinto m×n, la distancia de Manhattan d(i,j) = (n−j) + (m−i). ¿Para qué puede resultar útil esta distancia?',o:['Para obtener cotas optimistas','Para obtener cotas pesimistas','Ninguna de las otras dos opciones es válida'],c:2,ex:'En la versión general, la distancia de Manhattan puede sobreestimar el camino real (las diagonales cubren un paso horizontal y vertical a la vez) — invalida como cota optimista para minimización. Tampoco es directamente cota pesimista: una cota pesimista debe corresponder a una solución factible concreta, y la distancia Manhattan es solo una fórmula geométrica, no la longitud de ningún camino real.'},
+
+{t:5,e:'C3·Q32',q:'¿Cuál de estas posibles cotas pesimistas para el laberinto (versión general) sería la más ajustada?',o:['La longitud del camino actual más la de su continuación hasta el final mediante un voraz que solo considera movimientos E, SE o S','La longitud del camino actual','La longitud del camino actual más la de su continuación hasta el final mediante PD que solo considera movimientos E, SE o S'],c:2,ex:'Una cota pesimista debe representar una solución factible concreta — cuanto más corta, más ajustada. Restringiendo la continuación a movimientos E/SE/S (sin ciclos, como la versión restringida), la mejor continuación posible se calcula mediante PD (óptimo exacto de ese subproblema). Esto es más ajustado que un voraz (factible pero no necesariamente óptimo entre E/SE/S) o que "solo el camino actual" (ignora lo que falta).'},
+
+{t:5,e:'C4·Q23',q:'En la versión general del laberinto, ¿por qué la distancia de Manhattan no es válida como cota optimista? (d(i,j) = n−j + m−i, donde (i,j) es la casilla actual y (n,m) el destino)',o:['Porque no tiene por qué existir un camino válido con esa longitud','Porque podría existir un camino válido de longitud menor','Porque podría existir un camino válido de longitud mayor'],c:1,ex:'Los movimientos diagonales avanzan un paso horizontal y uno vertical simultáneamente, mientras que la distancia Manhattan los cuenta por separado. Por tanto, el camino real más corto puede necesitar menos pasos que d (gracias a las diagonales): puede existir un camino válido de longitud menor que d. Una cota optimista (límite inferior) nunca debe poder ser superada "hacia abajo" por el valor real.'}
+];
+
+// Estado
+let queue=[], cur=0, answered=0, nOk=0, nKo=0, wrongs=[], amap={}, mode='all';
+
+function selMode(el){
+  mode=el.value;
+  document.querySelectorAll('.radio-btn').forEach(b=>b.classList.remove('active'));
+  el.closest('.radio-btn').classList.add('active');
+}
+
+function getPool(){
+  const tv=document.getElementById('tsel').value;
+  let pool=tv==='all'?Q:Q.filter(q=>q.t===parseInt(tv));
+  if(mode==='wr'){
+    const wr=wrongs.length>0?wrongs:pool.map(q=>q.e);
+    pool=pool.filter(q=>wr.includes(q.e));
+  }
+  pool=pool.slice().sort(()=>Math.random()-.5);
+  if(mode==='r10') pool=pool.slice(0,Math.min(10,pool.length));
+  return pool;
+}
+
+function start(){
+  amap={}; answered=0; nOk=0; nKo=0; cur=0;
+  if(mode!=='wr') wrongs=[];
+  queue=getPool();
+  if(queue.length===0){alert('No hay preguntas falladas registradas. Completa un test primero.');return;}
+  document.getElementById('cfg').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  updStats(); renderQ();
+}
+
+function goConfig(){
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('cfg').classList.remove('hidden');
+}
+
+function updStats(){
+  document.getElementById('s-tot').textContent=queue.length;
+  document.getElementById('s-don').textContent=answered;
+  document.getElementById('s-ok').textContent=nOk;
+  document.getElementById('s-ko').textContent=nKo;
+  const pct=queue.length>0?Math.round((answered/queue.length)*100):0;
+  document.getElementById('pg-fill').style.width=pct+'%';
+  document.getElementById('pg-txt').textContent='Pregunta '+(cur+1)+' de '+queue.length;
+  document.getElementById('pg-pct').textContent=pct+'%';
+}
+
+function renderQ(){
+  const q=queue[cur];
+  const done=amap[cur]!==undefined;
+  const sel=amap[cur];
+  const L=['a','b','c','d'];
+  let qt=q.q
+    .replace(/\n<code>([\s\S]*?)<\/code>/g,(_,c)=>'<div class="qcode">'+c+'</div>')
+    .replace(/^([^\n<]+)\n/,'$1 ');
+  let opts='';
+  for(let i=0;i<q.o.length;i++){
+    let cls='opt';
+    let icon='';
+    if(done){
+      if(i===q.c){cls+=sel===i?' sel-ok':' rev-ok';icon='<span class="oicon">✓</span>';}
+      else if(i===sel){cls+=' sel-bad';icon='<span class="oicon">✗</span>';}
+    }
+    opts+=`<button class="${cls}" onclick="answer(${i})"${done?' disabled':''}><span class="oletter">${L[i]}</span><span style="flex:1">${q.o[i]}</span>${icon}</button>`;
+  }
+  document.getElementById('qcard').innerHTML=
+    `<div class="qmeta">${q.e} · ${T[q.t]}</div>`+
+    `<span class="badge ${TB[q.t]}">${T[q.t]}</span>`+
+    `<div class="qtext">${qt}</div>`+
+    `<div class="opts">${opts}</div>`+
+    `<div class="exp${done?' show':''}" id="exp-box"><strong>Explicación:</strong> ${q.ex}</div>`;
+  document.getElementById('btn-prev').disabled=cur===0;
+  const last=cur===queue.length-1;
+  document.getElementById('btn-next').classList.toggle('hidden',!done||last);
+  document.getElementById('btn-fin').classList.toggle('hidden',!done||!last);
+}
+
+function answer(idx){
+  if(amap[cur]!==undefined) return;
+  const q=queue[cur];
+  amap[cur]=idx; answered++;
+  if(idx===q.c){nOk++;}
+  else{nKo++;if(!wrongs.includes(q.e))wrongs.push(q.e);}
+  updStats(); renderQ();
+}
+
+function nextQ(){if(cur<queue.length-1){cur++;renderQ();updStats();}}
+function prevQ(){if(cur>0){cur--;renderQ();updStats();}}
+
+function showResult(){
+  document.getElementById('quiz').classList.add('hidden');
+  const pct=queue.length>0?Math.round((nOk/queue.length)*100):0;
+  const msg=pct>=80?'¡Muy bien! Estás listo/a para el examen. 🎉':pct>=60?'Buen intento. Repasa los temas fallados. 💪':'Sigue practicando, ¡tú puedes! 📚';
+  const col=pct>=80?'#27500A':pct>=60?'#633806':'#A32D2D';
+  document.getElementById('r-pct').textContent=pct+'%';
+  document.getElementById('r-pct').style.color=col;
+  document.getElementById('r-sub').textContent=nOk+' de '+queue.length+' preguntas correctas';
+  document.getElementById('r-msg').textContent=msg;
+  document.getElementById('r-ok').textContent=nOk;
+  document.getElementById('r-ko').textContent=nKo;
+  document.getElementById('r-tot').textContent=queue.length;
+  document.getElementById('btn-wr').disabled=wrongs.length===0;
+  document.getElementById('result').classList.remove('hidden');
+}
+
+function reviewWr(){
+  mode='wr';
+  document.querySelectorAll('.radio-btn').forEach((b,i)=>b.classList.toggle('active',i===2));
+  start();
+}
+</script>
+</body>
+</html>

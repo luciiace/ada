@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADA · Examen C3 2025/26 · Modalidad 2 · Repaso interactivo</title>
+<style>
+  :root{
+    --bg:#0f1117;
+    --bg-card:#171a23;
+    --bg-card2:#1d2130;
+    --border:#2a2f3f;
+    --text:#e6e8ef;
+    --text-dim:#9aa0b4;
+    --accent:#7c9eff;
+    --accent2:#a78bfa;
+    --good:#4ade80;
+    --bad:#f87171;
+    --warn:#fbbf24;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,#0f1117 0%, #0a0b10 100%);
+    color:var(--text);
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height:1.55;
+    padding-bottom:60px;
+  }
+  header{
+    padding:32px 20px 20px;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+    background:radial-gradient(ellipse at top, rgba(124,158,255,0.12), transparent 60%);
+  }
+  header h1{
+    margin:0 0 6px;
+    font-size:1.6rem;
+    background:linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{margin:0; color:var(--text-dim); font-size:0.95rem;}
+
+  .container{max-width:880px; margin:0 auto; padding:0 16px;}
+
+  .stats{
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:20px auto;
+    max-width:880px;
+    padding:0 16px;
+  }
+  .stat{
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 18px;
+    text-align:center;
+    min-width:100px;
+  }
+  .stat .n{font-size:1.4rem; font-weight:700;}
+  .stat .l{font-size:0.75rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em;}
+  #stat-correct .n{color:var(--good);}
+  #stat-wrong .n{color:var(--bad);}
+  #stat-score .n{color:var(--accent);}
+
+  .toolbar{
+    display:flex; gap:10px; justify-content:center; margin:0 0 10px; flex-wrap:wrap;
+  }
+  .btn{
+    background:var(--bg-card2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:8px 16px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:0.85rem;
+    transition:all .15s;
+  }
+  .btn:hover{border-color:var(--accent); color:var(--accent);}
+
+  .qcard{
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:20px;
+    margin:16px 0;
+    position:relative;
+  }
+  .qcard.annulled{opacity:0.75; border-style:dashed;}
+  .qnum{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:30px; height:30px;
+    border-radius:50%;
+    background:var(--bg-card2);
+    color:var(--accent);
+    font-weight:700;
+    font-size:0.85rem;
+    margin-right:10px;
+    flex-shrink:0;
+  }
+  .qhead{display:flex; align-items:flex-start; margin-bottom:12px;}
+  .qtext{font-size:0.98rem; flex:1;}
+  .tag{
+    display:inline-block;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--accent2);
+    background:rgba(167,139,250,0.12);
+    border:1px solid rgba(167,139,250,0.3);
+    border-radius:6px;
+    padding:2px 8px;
+    margin-bottom:8px;
+  }
+  .options{display:flex; flex-direction:column; gap:8px; margin-top:8px;}
+  .opt{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    background:var(--bg-card2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 14px;
+    cursor:pointer;
+    font-size:0.92rem;
+    transition:all .12s;
+  }
+  .opt:hover{border-color:var(--accent);}
+  .opt .letter{
+    font-weight:700;
+    color:var(--accent);
+    flex-shrink:0;
+  }
+  .opt.selected-correct{
+    border-color:var(--good);
+    background:rgba(74,222,128,0.1);
+  }
+  .opt.selected-wrong{
+    border-color:var(--bad);
+    background:rgba(248,113,113,0.1);
+  }
+  .opt.reveal-correct{
+    border-color:var(--good);
+    background:rgba(74,222,128,0.08);
+  }
+  .opt.disabled{cursor:default;}
+  .opt.disabled:hover{border-color:var(--border);}
+
+  .feedback{
+    margin-top:10px;
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:0.85rem;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.ok{background:rgba(74,222,128,0.1); color:var(--good); border:1px solid rgba(74,222,128,0.3);}
+  .feedback.ko{background:rgba(248,113,113,0.1); color:var(--bad); border:1px solid rgba(248,113,113,0.3);}
+  .feedback.info{background:rgba(251,191,36,0.1); color:var(--warn); border:1px solid rgba(251,191,36,0.3);}
+
+  .explain{
+    margin-top:12px;
+    padding:14px 16px;
+    background:#12141c;
+    border-left:3px solid var(--accent);
+    border-radius:0 10px 10px 0;
+    font-size:0.88rem;
+    color:var(--text-dim);
+    display:none;
+  }
+  .explain.show{display:block;}
+  .explain b{color:var(--text);}
+  .explain .trap{
+    display:block;
+    margin-top:8px;
+    color:var(--warn);
+    font-size:0.82rem;
+  }
+
+  footer{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:0.8rem;
+    margin-top:30px;
+    padding:0 20px;
+  }
+
+  .float-btn{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:var(--accent);
+    color:#0f1117;
+    border:none;
+    border-radius:50px;
+    padding:12px 20px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 4px 20px rgba(124,158,255,0.4);
+    font-size:0.85rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ADA · Examen Final C3 2025/26 — Modalidad 2</h1>
+  <p>40 preguntas · 90 min · cada fallo resta 0.5 puntos · repaso interactivo con explicación completa</p>
+</header>
+
+<div class="stats">
+  <div class="stat" id="stat-answered"><div class="n">0/40</div><div class="l">Respondidas</div></div>
+  <div class="stat" id="stat-correct"><div class="n">0</div><div class="l">Aciertos</div></div>
+  <div class="stat" id="stat-wrong"><div class="n">0</div><div class="l">Fallos</div></div>
+  <div class="stat" id="stat-score"><div class="n">0.0</div><div class="l">Nota /40</div></div>
+</div>
+
+<div class="toolbar">
+  <button class="btn" onclick="revealAll()">👁️ Ver todas las respuestas</button>
+  <button class="btn" onclick="resetAll()">🔄 Reiniciar test</button>
+</div>
+
+<div class="container" id="quiz"></div>
+
+<footer>
+  Preguntas 19 y 31 anuladas por el profesor (no puntúan). El resto sigue la plantilla de corrección oficial.
+</footer>
+
+<script>
+const questions = [
+{n:1, tag:"Ramificación y poda", correct:"a",
+ text:"La poda por memoria (descartar una solución parcial que llega, con peor coste, al mismo estado que otra ya explorada) reduce significativamente el tiempo de cómputo en:",
+ opts:{a:"Función compuesta mínima", b:"Mochila con pesos continuos y objetos no fraccionables", c:"Viajante de comercio"},
+ explain:"La poda por memoria funciona bien cuando <b>muchos caminos distintos llegan exactamente al mismo estado</b> (mismo subconjunto de decisiones, mismo nodo), como pasa en problemas de composición de funciones donde el estado es discreto y se repite mucho. En la mochila continua sin fraccionar o en el viajante, el estado incluye variables continuas o conjuntos de ciudades visitadas que raramente coinciden exactamente entre dos caminos distintos, así que la poda por memoria apenas ahorra trabajo ahí."},
+
+{n:2, tag:"Programación dinámica", correct:"a",
+ text:"¿Qué permite hacer la técnica de extracción de decisiones óptimas a partir del almacén?",
+ opts:{a:"Reconstruir la secuencia de decisiones que conduce al valor óptimo calculado por Programación Dinámica.", b:"Evitar recalcular el valor óptimo de cada subproblema.", c:"Reducir siempre la complejidad temporal del algoritmo a Θ(1)."},
+ explain:"El almacén de PD guarda el <b>valor óptimo</b> de cada subproblema, pero no dice por sí solo qué decisiones lo generaron. La extracción de decisiones es un paso posterior: recorres el almacén hacia atrás (o guardas punteros) para reconstruir <b>qué elecciones concretas</b> llevaron a ese óptimo (ej. qué objetos metiste en la mochila, o qué cortes hiciste en el tubo)."},
+
+{n:3, tag:"Ramificación y poda", correct:"b",
+ text:"¿Qué papel puede tener la mochila continua en ramificación y poda para resolver la mochila discreta?",
+ opts:{a:"Sustituye completamente a la mochila discreta, porque ambas tienen siempre la misma solución óptima.", b:"Puede usarse para obtener una cota optimista, porque al permitir fraccionar objetos se obtiene un valor al menos tan bueno como el de la mochila discreta.", c:"Puede usarse como cota pesimista, porque al permitir fraccionar objetos siempre obtiene un valor menor que cualquier solución discreta."},
+ explain:"Fraccionar objetos <b>relaja</b> las restricciones del problema discreto, así que su óptimo nunca puede ser peor que el óptimo discreto — es una cota superior alcanzable en el problema relajado. Como estamos maximizando valor, eso es exactamente una <b>cota optimista</b>: nos dice 'como mucho podrías llegar hasta aquí', nunca 'como mínimo llegarás aquí' (que sería pesimista)."},
+
+{n:4, tag:"Grafos", correct:"b",
+ text:"¿Cuántas aristas tiene un árbol de recubrimiento de un grafo conexo con n vértices?",
+ opts:{a:"n", b:"n − 1", c:"n + 1"},
+ explain:"Un árbol con n vértices siempre tiene exactamente n−1 aristas (propiedad básica de los árboles: conectan todos los nodos sin ciclos, con el mínimo número de aristas posible). Un árbol de recubrimiento es un árbol que toca todos los vértices del grafo original, así que hereda esa propiedad."},
+
+{n:5, tag:"Complejidad asintótica", correct:"c",
+ text:"Sea T(n) = hT(n/b) + 1. ¿Cuál afirmación sobre su complejidad asintótica es cierta?",
+ opts:{a:"Si b = 4, la complejidad asintótica es la misma para h = 1 y para h = 2.", b:"Si h = 16, la complejidad asintótica es la misma para b = 2 y para b = 4.", c:"Si h = b, complejidad asintótica está en Θ(n)."},
+ explain:"Con f(n)=1 (constante), el Teorema Maestro da T(n) ∈ Θ(n^(log_b h)). Si h=b, entonces log_b(h) = log_b(b) = 1, así que T(n) ∈ Θ(n¹) = Θ(n). Comprueba las otras: con b=4, h=1 da Θ(1) y h=2 da Θ(n^0.5) — distintas, así que (a) es falsa. Con h=16, b=2 da Θ(n⁴) y b=4 da Θ(n²) — también distintas, (b) es falsa."},
+
+{n:6, tag:"Voraces", correct:"a",
+ text:"¿Los algoritmos voraces encuentran siempre la mejor solución posible de forma rápida?",
+ opts:{a:"No necesariamente; son rápidos, pero solo garantizan la solución óptima cuando el problema cumple las condiciones adecuadas para aplicar una estrategia voraz.", b:"No, los algoritmos voraces nunca pueden encontrar soluciones óptimas, solo soluciones aproximadas.", c:"Sí, siempre encuentran la solución óptima porque toman en cada paso la mejor decisión local."},
+ explain:"Este es EL error más repetido en tus exámenes anteriores. Voraz siempre es rápido, pero solo es <b>óptimo</b> si el problema tiene la 'propiedad de elección voraz' (la mejor decisión local nunca te impide llegar al óptimo global) y subestructura óptima. Ejemplo: repostajes en carretera (voraz óptimo) vs. mochila discreta 0/1 (voraz NO óptimo, ahí hace falta PD o B&B)."},
+
+{n:7, tag:"Vuelta atrás", correct:"b",
+ text:"¿Qué relación tiene la técnica de vuelta atrás con el espacio de soluciones?",
+ opts:{a:"Explora una solución al azar, la acepta si es factible, y repite hasta probar todas las factibles.", b:"Explora sistemáticamente el espacio de soluciones, descartando ramas cuando puede determinar que no conducen a soluciones válidas o mejores.", c:"Explora únicamente la primera rama del árbol de soluciones, sin retroceder nunca."},
+ explain:"Backtracking construye la solución paso a paso (nivel a nivel del árbol) y en cuanto detecta que una rama no puede llevar a nada válido o mejor, <b>corta esa rama y retrocede</b> (de ahí el nombre). No es aleatorio (descarta (a)) y sí retrocede constantemente (descarta (c))."},
+
+{n:8, tag:"Ramificación y poda", correct:"c",
+ text:"El empleo de la cota pesimista parcial en algoritmos de Ramificación y Poda:",
+ opts:{a:"Garantiza tiempos de ejecución más bajos.", b:"Facilita extraer las decisiones que conducen al valor óptimo.", c:"Permite actualizar la mejor solución en curso antes de llegar a una hoja."},
+ explain:"La cota pesimista de un nodo es un valor <b>alcanzable</b> desde ese nodo (una solución factible, aunque no completa). Si ese valor mejora la mejor solución encontrada hasta ahora, puedes actualizarla <b>sin necesidad de llegar a una hoja del árbol</b>. No garantiza per se menor tiempo (a) — eso depende de cuán ajustada sea la cota."},
+
+{n:9, tag:"Grafos", correct:"a",
+ text:"¿Cuál de las siguientes afirmaciones es correcta respecto a Prim y Kruskal?",
+ opts:{a:"Prim suele ser preferible cuando el grafo es muy denso.", b:"Kruskal suele ser preferible en grafos muy densos.", c:"Ambos algoritmos tienen siempre la misma complejidad temporal."},
+ explain:"Regla que te falló en el C3 anterior — apúntala bien: <b>Prim → grafos densos</b> (muchas aristas, pocas comparaciones extra por usar matriz/heap de vértices), <b>Kruskal → grafos dispersos</b> (pocas aristas, ordenarlas es barato). No tienen la misma complejidad: Prim con heap de Fibonacci es O(E + V log V), Kruskal es O(E log E)."},
+
+{n:10, tag:"Ramificación y poda", correct:"c",
+ text:"¿Cuál de las siguientes NO es una cota optimista válida para el viajante de comercio?",
+ opts:{a:"El coste del árbol de recubrimiento de coste mínimo construido desde el camino parcial.", b:"El coste del camino parcial actual, asumiendo que no se va a pasar por más ciudades.", c:"El coste del camino parcial actual más el coste de la arista que va de la última ciudad al camino parcial a la primera."},
+ explain:"(a) y (b) sí son optimistas válidas: ambas <b>subestiman o igualan</b> el coste real de cualquier solución completa desde ese nodo (nunca lo sobreestiman). (c) en cambio construye un <b>ciclo concreto completo</b> cerrando directamente con la primera ciudad — eso es una solución factible real, no una subestimación; de hecho normalmente sobreestima el coste porque ignora las ciudades intermedias no visitadas. Por eso no vale como cota optimista."},
+
+{n:11, tag:"Complejidad asintótica", correct:"b",
+ text:"¿Qué expresa una cota inferior asintótica del coste de un algoritmo?",
+ opts:{a:"Una función que calcula exactamente el espacio ocupado por todas las variables del programa.", b:"Una función que limita por debajo el crecimiento del coste del algoritmo para tallas suficientemente grandes.", c:"Una función que limita por encima el crecimiento del coste del algoritmo para tallas suficientemente grandes."},
+ explain:"Recuerda el trío: <b>Ω = cota inferior</b> (por debajo), <b>O = cota superior</b> (por encima), <b>Θ = cota ajustada</b> (ambas a la vez). La pregunta describe Ω, que es la opción (b). (c) describe O, no Ω — un truco clásico para hacerte confundir las letras."},
+
+{n:12, tag:"Voraces", correct:"b",
+ text:"Repartidor con n paquetes, uno a la vez, tarda ti minutos por paquete. Minimizar la suma de tiempos de espera de todos los clientes. ¿Criterio voraz óptimo?",
+ opts:{a:"No existe criterio voraz que garantice la solución óptima.", b:"Repartir primero los paquetes con tiempo de reparto más bajo.", c:"Repartir primero los paquetes con tiempo de reparto más alto."},
+ explain:"Este es el clásico 'Shortest Processing Time first' (SPT), otro de tus errores repetidos. Intuición con un ejemplo: paquetes de 1 y 10 minutos. Si reparto el de 1 primero: espera cliente1=1, espera cliente2=1+10=11, total=12. Si reparto el de 10 primero: espera cliente1=10, espera cliente2=10+1=11, total=21. Repartir primero el <b>más corto</b> siempre minimiza la suma total de esperas."},
+
+{n:13, tag:"Ramificación y poda", correct:"c",
+ text:"¿Qué es una cota optimista en un problema de maximización?",
+ opts:{a:"Una función que necesariamente calcula exactamente el valor de la solución óptima.", b:"Una estimación menor o igual que el valor de cualquier solución factible alcanzable desde un nodo.", c:"Una estimación mayor o igual que el mejor valor que podría alcanzarse desde un nodo."},
+ explain:"En maximización, 'optimista' significa 'lo mejor que podrías soñar conseguir desde aquí', así que tiene que ser <b>≥</b> a lo que realmente se puede lograr — nunca puede quedarse corta, porque si no podrías descartar por error una rama que sí contenía la solución óptima. (b) describe justo lo contrario (una cota inferior/pesimista)."},
+
+{n:14, tag:"Complejidad asintótica", correct:"a",
+ text:"Sea a > 1 una constante cualquiera, ¿cuál afirmación es necesariamente cierta?",
+ opts:{a:"aⁿ ∈ O(n!)", b:"n! ∈ O(aⁿ)", c:"Ninguna de las otras dos opciones es correcta."},
+ explain:"Jerarquía de crecimiento que conviene memorizar: <b>exponencial (aⁿ) crece más lento que factorial (n!)</b> para cualquier constante a>1, por muy grande que sea a. Esto es porque n! multiplica por un factor que crece con n (hasta n), mientras que aⁿ multiplica siempre por la misma constante a. Por tanto aⁿ ∈ O(n!) es cierto; lo contrario (n! ∈ O(aⁿ)) es falso."},
+
+{n:15, tag:"Ordenación / Montículos", correct:"a",
+ text:"Montículo binario en vector indexado desde 0 (como en sink), ¿posiciones del hijo izquierdo y derecho del nodo i?",
+ opts:{a:"Hijo izquierdo: 2i+1, hijo derecho: 2i+2", b:"Hijo izquierdo: i/2, hijo derecho: 2i", c:"Hijo izquierdo: 2i−1, hijo derecho: 2i+1"},
+ explain:"Con indexado <b>desde 0</b>, las fórmulas son: hijo izquierdo = 2i+1, hijo derecho = 2i+2, padre = (i−1)/2. (Si el vector empezara en índice 1, cambiarían a 2i, 2i+1 y i/2 — cuidado con no mezclar ambas convenciones)."},
+
+{n:16, tag:"Programación dinámica", correct:"b",
+ text:"Respecto a las versiones recursiva (memoización) e iterativa del esquema de PD:",
+ opts:{a:"Ambas versiones siempre realizan la misma cantidad de cálculos.", b:"Dependiendo del problema, la versión recursiva puede realizar menos cálculos que la iterativa.", c:"La versión recursiva siempre realiza menor cantidad de cálculos que la iterativa, pero la iterativa es la única opción para lenguajes sin recursividad."},
+ explain:"La versión iterativa suele rellenar <b>toda</b> la tabla de subproblemas, incluso los que no hacen falta para la respuesta final. La memoización solo calcula los subproblemas que realmente se visitan siguiendo las llamadas recursivas necesarias, así que <b>puede ahorrarse cálculos</b> en problemas donde no todos los subproblemas son necesarios. No es una regla universal ('siempre'), depende del problema — por eso (b) y no (c)."},
+
+{n:17, tag:"Laberinto", correct:"c",
+ text:"¿Qué técnica encaja mejor con la versión general del laberinto (8 movimientos)?",
+ opts:{a:"Algoritmo voraz, porque elegir la casilla que parece más cercana a la salida garantiza siempre el camino óptimo.", b:"Programación dinámica iterativa directa, porque con 8 movimientos siempre hay un orden simple de cálculo de casillas.", c:"Vuelta atrás, porque permite explorar sistemáticamente las alternativas de movimiento y retroceder cuando un camino parcial no conduce a una solución válida."},
+ explain:"Con 8 movimientos puedes volver sobre tus pasos (hay ciclos), así que ni un voraz local (a) garantiza nada, ni la PD directa (b) puede definir un orden de cálculo sin dependencias circulares. La técnica que sí encaja es <b>vuelta atrás</b>: explora todas las direcciones posibles desde cada casilla y retrocede en cuanto detecta un callejón sin salida o una celda ya visitada en ese camino."},
+
+{n:18, tag:"Laberinto", correct:"a",
+ text:"¿Qué problema aparece al intentar aplicar PD directamente al laberinto versión general?",
+ opts:{a:"Pueden aparecer ciclos entre casillas, dificultando definir un orden de resolución de subproblemas sin dependencias circulares.", b:"El laberinto deja de tener casillas accesibles e inaccesibles.", c:"PD no permite almacenar resultados parciales."},
+ explain:"PD necesita que los subproblemas se puedan resolver en un <b>orden bien definido</b> (sin que A dependa de B y B dependa de A a la vez). Con 8 movimientos puedes ir y volver entre dos casillas, creando justo esa dependencia circular — por eso la versión restringida (solo 3 movimientos: derecha, diagonal, abajo) sí admite PD directa, pero la general no."},
+
+{n:19, tag:"Ramificación y poda", correct:"ANULADA",
+ text:"En la resolución de la versión general del laberinto mediante ramificación y poda, guardar en el nodo una matriz booleana con las casillas visitadas en ese camino parcial:",
+ opts:{a:"Permite evitar caminos con ciclos.", b:"Las dos respuestas anteriores son ciertas.", c:"Puede hacer que la solución sea más lenta que la de vuelta atrás debido al coste de copiar la matriz."},
+ explain:"Pregunta anulada por el profesor (no resta ni suma). Aun así, la idea de fondo es útil: guardar la matriz de visitadas <b>sí evita ciclos</b>, pero copiar esa matriz en cada nodo tiene un coste espacial y temporal considerable — es un trade-off real entre B&P y vuelta atrás en este problema."},
+
+{n:20, tag:"Complejidad asintótica", correct:"c",
+ text:"Algoritmo A: O(√n). Algoritmo B: O(logᵐ n), con m>1 natural cualquiera. ¿Cuál afirmación es correcta?",
+ opts:{a:"Para determinar cuál es asintóticamente más eficiente es necesario disponer de más información.", b:"A es asintóticamente más eficiente que B.", c:"B es asintóticamente más eficiente que A."},
+ explain:"Por muy grande que sea el exponente m, cualquier potencia de un logaritmo (log^m n) crece <b>siempre más lento</b> que cualquier raíz (√n = n^0.5), para n suficientemente grande. Esto es una propiedad general: polinomios de logaritmos siempre pierden contra cualquier potencia positiva de n, sea cual sea el exponente. Por eso no hace falta más información: B siempre gana."},
+
+{n:21, tag:"Ramificación y poda", correct:"c",
+ text:"¿Qué papel puede tener una solución factible de la mochila discreta en ramificación y poda?",
+ opts:{a:"Puede usarse para obtener una cota optimista, porque permite fraccionar objetos y superar cualquier solución discreta.", b:"Sustituye a la cota optimista, porque una solución factible siempre coincide con la solución óptima.", c:"Puede usarse para obtener una cota pesimista, porque proporciona un valor alcanzable que ya cumple las restricciones del problema discreto."},
+ explain:"Una solución factible es algo que <b>ya se puede lograr</b> respetando todas las restricciones — eso es justo la definición de cota pesimista (un valor mínimo garantizado, 'como poco llegarás hasta aquí'). No fracciona objetos (descarta (a), que además describe la cota optimista) y desde luego no tiene por qué ser la óptima (descarta (b))."},
+
+{n:22, tag:"Ramificación y poda", correct:"b",
+ text:"Mochila con pesos continuos y sin fraccionamiento: usamos como cota la suma de valores ya seleccionados (1 en el vector x). ¿Qué tipo de cota es?",
+ opts:{a:"Ninguna de las dos", b:"Pesimista", c:"Optimista"},
+ explain:"La suma de lo ya seleccionado es un valor <b>ya garantizado</b> — es exactamente lo que llevas acumulado hasta ese nodo, sin asumir nada sobre lo que falta por decidir. Eso es la definición de cota pesimista: un mínimo seguro, no una proyección optimista de hasta dónde podrías llegar."},
+
+{n:23, tag:"Programación dinámica", correct:"b",
+ text:"¿Cuándo decimos que un problema tiene subestructura óptima?",
+ opts:{a:"Cuando cualquier solución factible puede construirse a partir de soluciones NO óptimas de sus subproblemas.", b:"Cuando una solución óptima del problema puede construirse eficientemente a partir de soluciones óptimas de sus subproblemas.", c:"Cuando el problema puede dividirse en subproblemas más pequeños."},
+ explain:"Subestructura óptima es la propiedad clave que justifica usar PD: la solución óptima global se construye <b>combinando soluciones óptimas de los subproblemas</b>, no soluciones cualquiera. Dividir en subproblemas (c) es necesario pero no basta por sí solo — hace falta además que esos subproblemas, resueltos óptimamente, compongan el óptimo global."},
+
+{n:24, tag:"Programación dinámica", correct:"c",
+ text:"¿Cuál lista recoge técnicas o variantes habituales al aplicar Programación Dinámica?",
+ opts:{a:"Cota optimista, cota pesimista, podas, heurística admisible y cola de prioridad.", b:"Fuerza bruta, ordenación rápida, recorrido en anchura, vuelta atrás y búsqueda binaria.", c:"Recursiva ingenua, memoización, iterativa, iterativa con reducción espacial y extracción de la solución óptima."},
+ explain:"(a) son términos de <b>Ramificación y Poda</b>, no de PD. (b) son técnicas de otras familias (voraces, ordenación, backtracking...) mezcladas sin relación con PD. (c) es la lista correcta: son justo las variantes que has ido viendo en prácticas — desde la recursiva sin memoria hasta la iterativa con espacio reducido, más la extracción de decisiones (pregunta 2)."},
+
+{n:25, tag:"Divide y vencerás", correct:"a",
+ text:"¿Diferencia principal entre el Teorema Maestro y resolver una recurrencia por reducción?",
+ opts:{a:"El Teorema Maestro se aplica directamente a recurrencias T(n) = aT(n/b) + f(n), mientras que la reducción transforma la recurrencia para obtener una forma más sencilla de resolver.", b:"El Teorema Maestro solo sirve para algoritmos iterativos, mientras que la reducción solo sirve para recursivos.", c:"La reducción siempre da una solución exacta, mientras que el Teorema Maestro solo puede dar cotas inferiores."},
+ explain:"El Teorema Maestro es una <b>fórmula directa</b>: si tu recurrencia tiene esa forma concreta, aplicas las condiciones (comparar f(n) con n^log_b(a)) y listo. La reducción se usa cuando la recurrencia NO tiene esa forma estándar: haces un cambio de variable o de función para convertirla en algo resoluble (por ejemplo, sustituir n=2^k). Ambas pueden aplicarse a algoritmos recursivos; (b) confunde iterativo/recursivo sin sentido real."},
+
+{n:26, tag:"Voraces", correct:"c",
+ text:"En un algoritmo voraz, ¿cuál es la función del criterio voraz?",
+ opts:{a:"Calcular la complejidad temporal del algoritmo, sin influir en las decisiones tomadas.", b:"Garantizar que cualquier decisión local conduce siempre a una solución óptima, independientemente del problema.", c:"Elegir, en cada paso, la alternativa que parece más prometedora según una regla local, con el objetivo de construir una solución óptima."},
+ explain:"El criterio voraz es la <b>regla de decisión</b> que usas en cada paso (por ejemplo, 'coge el paquete con tiempo más bajo' en la pregunta 12). No garantiza nada por sí mismo de forma universal (eso depende de si el problema tiene la propiedad de elección voraz, como viste en la pregunta 6) — simplemente define qué alternativa parece mejor en ese momento."},
+
+{n:27, tag:"Complejidad asintótica", correct:"c",
+ text:"El tamaño de una instancia de problema se define como:",
+ opts:{a:"El número de elementos almacenados en memoria.", b:"El número de instrucciones simples que realiza el algoritmo que la procesa.", c:"El número de bits necesarios para codificarla."},
+ explain:"El tamaño de entrada (n) es una medida de <b>cuánto ocupa describir el problema en sí</b>, típicamente el número de bits (o, de forma equivalente, elementos) necesarios para representarla — no cuánto tarda el algoritmo en procesarla (eso sería el coste temporal, no el tamaño de la instancia)."},
+
+{n:28, tag:"Quickselect", correct:"b",
+ text:"El mejor caso del algoritmo Quickselect se produce cuando:",
+ opts:{a:"Se dan simultáneamente las dos condiciones anteriores", b:"k = p, siendo p la posición ocupada por el pivote tras el primer particionado", c:"Tras cada particionado, el pivote p queda en el centro del vector"},
+ explain:"Quickselect busca el k-ésimo elemento. Si tras el <b>primer particionado</b> el pivote cae justo en la posición k que buscas (k=p), ya tienes la respuesta sin necesidad de seguir particionando ninguna mitad — ese es el mejor caso posible, con una sola pasada de particionado."},
+
+{n:29, tag:"Laberinto / B&P", correct:"a",
+ text:"¿Qué añade ramificación y poda al resolver un laberinto respecto a vuelta atrás?",
+ opts:{a:"Permite establecer un criterio para priorizar los nodos factibles a explorar.", b:"Permite atravesar casillas bloqueadas si con ello se llega antes a la salida.", c:"Evita tener que comprobar si una casilla ya ha sido visitada, reduciendo el coste espacial del algoritmo."},
+ explain:"La diferencia clave entre B&P y backtracking es que B&P usa una <b>cota</b> (optimista/pesimista) para decidir <b>en qué orden</b> explorar los nodos pendientes (normalmente con una cola de prioridad), en vez de explorarlos en orden fijo como hace backtracking. Nunca se permite atravesar casillas inválidas (b es absurdo) y sigue necesitando comprobar visitadas (c es falso)."},
+
+{n:30, tag:"Laberinto / B&P", correct:"a",
+ text:"En el laberinto, elegir el orden en el que se generan los nodos para los 8 movimientos:",
+ opts:{a:"Tiene impacto en el tiempo de ejecución en la solución mediante vuelta atrás.", b:"Las dos respuestas anteriores son ciertas.", c:"Tiene impacto en el tiempo de ejecución en Ramificación y Poda cuando se usa la cota optimista para priorizar nodos."},
+ explain:"En <b>backtracking</b> el orden de generación sí importa: si por casualidad exploras antes las ramas 'buenas', encuentras antes una solución válida y puedes cortar el resto. En <b>B&P con cota optimista como prioridad</b>, en cambio, el orden de generación es irrelevante porque los nodos se reordenan automáticamente en la cola de prioridad según su cota, independientemente del orden en que se generaron — por eso (c) es falsa y solo (a) es correcta."},
+
+{n:31, tag:"Viajante de comercio", correct:"ANULADA",
+ text:"En B&P para el viajante de comercio, una posible cota optimista para un nodo puede obtenerse:",
+ opts:{a:"Calculando el coste de un árbol de recubrimiento mínimo sobre los vértices aún no visitados.", b:"Suponiendo que todas las aristas restantes tienen coste cero.", c:"Calculando un recorrido completo factible mediante un algoritmo voraz."},
+ explain:"Pregunta anulada por el profesor. Para tu repaso: (a) es la cota optimista clásica del TSP con B&P (MST sobre lo pendiente); (b) también sería una cota optimista válida, aunque muy poco ajustada; (c) en cambio da una solución factible completa, que funcionaría como cota <b>pesimista</b>, no optimista — de ahí la ambigüedad que probablemente causó la anulación."},
+
+{n:32, tag:"Ramificación y poda", correct:"a",
+ text:"¿Qué es una cota optimista en un problema de minimización?",
+ opts:{a:"Una estimación menor o igual que el menor coste que podría alcanzarse desde un nodo.", b:"Una estimación mayor o igual que el coste de una solución factible alcanzable desde un nodo.", c:"Una función que necesariamente calcula exactamente el valor de la solución óptima."},
+ explain:"En minimización, 'optimista' significa 'el mejor escenario posible' — y el mejor escenario al minimizar es el coste <b>más bajo</b>. Por eso la cota optimista tiene que ser ≤ al menor coste real alcanzable (nunca puede sobreestimar, o descartarías por error caminos que sí llevaban al óptimo). Es justo lo simétrico de la pregunta 13, pero para minimización en vez de maximización."},
+
+{n:33, tag:"Complejidad asintótica", correct:"b",
+ text:"Si el coste de un algoritmo pertenece a O(n²), ¿qué estamos indicando?",
+ opts:{a:"Que su coste está acotado inferiormente por una función proporcional a n² para cualquier talla.", b:"Que su coste está acotado superiormente por una función proporcional a n² para tallas suficientemente grandes.", c:"Que su coste exacto es siempre n² operaciones elementales."},
+ explain:"O() es siempre una <b>cota superior</b> (por eso descarta (a), que habla de cota inferior — eso sería Ω). Y es una cota <b>asintótica</b>, es decir, válida a partir de cierto n₀ en adelante, no para 'cualquier talla' ni un valor exacto (descarta (c)). f∈O(n²) solo dice que f(n) no crece más rápido que c·n² desde cierto punto."},
+
+{n:34, tag:"Laberinto / B&P", correct:"c",
+ text:"¿Cuándo tendría más sentido usar ramificación y poda en lugar de solo vuelta atrás en el laberinto?",
+ opts:{a:"Cuando se quiere elegir siempre el movimiento que parece mejor localmente, sin retroceder ni comparar soluciones.", b:"Cuando el laberinto no tiene salida y, por tanto, no existe ningún espacio de soluciones que explorar.", c:"Cuando no basta con encontrar un camino válido, sino que se quiere encontrar el mejor camino según un criterio, como el de menor coste o menor longitud."},
+ explain:"Backtracking te sirve si solo necesitas <b>un</b> camino válido cualquiera. B&P tiene sentido cuando además quieres <b>optimizar</b> algo (el camino más corto, el de menor coste) — porque usa cotas para priorizar y descartar caminos que no pueden mejorar la mejor solución encontrada hasta el momento. (a) describe un voraz puro, sin backtracking ni B&P."},
+
+{n:35, tag:"Programación dinámica", correct:"b",
+ text:"Corte de tubos con coste fijo c por corte. ¿Cómo modificar la formulación de PD?",
+ opts:{a:"El problema dejaría de tener subestructura óptima y no podría resolverse mediante PD.", b:"Podría continuar resolviéndose igual que hasta ahora, aunque evidentemente la solución podría cambiar.", c:"El problema continuaría teniendo subestructura óptima, pero el almacén necesario pasaría a ser bidimensional."},
+ explain:"Añadir un coste fijo c por cada corte no rompe la subestructura óptima: sigue siendo cierto que la solución óptima se compone de subproblemas óptimos, solo que ahora la fórmula recursiva de cada corte resta también ese coste c en la ganancia. Sigue siendo un almacén 1D indexado por longitud (no hace falta pasar a 2D) — simplemente cambia el valor que compites por maximizar, no la estructura del problema."},
+
+{n:36, tag:"Voraces", correct:"c",
+ text:"Vehículo en carretera con estaciones de servicio conocidas, depósito con autonomía limitada. Minimizar número de repostajes. ¿Técnica más apropiada?",
+ opts:{a:"Programación dinámica que evalúe todas las secuencias posibles de repostaje.", b:"Ramificación y poda que evalúe todas las secuencias posibles de repostaje.", c:"Un algoritmo voraz que, cuando sea necesario repostar, seleccione la estación más lejana alcanzable con el combustible disponible."},
+ explain:"Este es un problema voraz clásico con propiedad de elección voraz demostrable: repostar siempre en la <b>estación más lejana que aún puedas alcanzar</b> nunca es peor que repostar antes, porque maximiza el terreno cubierto por cada parada, dejándote siempre en la mejor posición posible para la siguiente decisión. No necesita explorar todas las combinaciones (a, b) porque el voraz ya garantiza el óptimo aquí."},
+
+{n:37, tag:"Vuelta atrás", correct:"b",
+ text:"En vuelta atrás, ¿es necesario explorar siempre todo el espacio de soluciones completo?",
+ opts:{a:"No, porque vuelta atrás solo funciona con una única solución candidata.", b:"No necesariamente; pueden evitarse ramas mediante podas cuando se sabe que no pueden conducir a una solución válida o mejor.", c:"Sí, siempre deben generarse todas las combinaciones posibles, aunque se sepa que no son factibles."},
+ explain:"La gracia de backtracking frente a la fuerza bruta pura es justamente que <b>no</b> tiene que generar todas las combinaciones: en cuanto detecta que una solución parcial ya es inválida o no puede mejorar lo que ya tienes, corta esa rama entera sin seguir explorándola. Eso es una poda, y por eso backtracking suele ser mucho más rápido que probar todas las combinaciones a ciegas."},
+
+{n:38, tag:"Quickselect", correct:"c",
+ text:"El peor caso de Quickselect para el k-ésimo mínimo se produce cuando:",
+ opts:{a:"Nunca se da el caso de que k = p tras un particionado.", b:"Se dan simultáneamente las dos condiciones anteriores.", c:"Tras cada particionado, el pivote p queda en un extremo del vector."},
+ explain:"Si el pivote siempre cae en un <b>extremo</b> del vector tras particionar (el más pequeño o el más grande de todos), cada particionado solo reduce el problema en <b>un</b> elemento en vez de dividirlo aproximadamente a la mitad. Esto degenera Quickselect a O(n²) en el peor caso, igual que le pasa a Quicksort con pivotes mal elegidos."},
+
+{n:39, tag:"Ramificación y poda / voraces", correct:"a",
+ text:"Al implementar Vuelta Atrás para la mochila discreta, ¿qué ventaja aporta inicializar best_v con el resultado de un algoritmo voraz (knapsack_d) en vez de con el valor mínimo representable?",
+ opts:{a:"Permite realizar podas por cota optimista desde el primer nivel del árbol de exploración.", b:"Permite el uso de cotas pesimistas para los nodos internos del árbol de búsqueda.", c:"Permite reducir la complejidad temporal del algoritmo en el peor de los casos."},
+ explain:"Si arrancas con best_v = valor mínimo posible, al principio ninguna poda por cota puede activarse (todo parece 'mejor' que ese mínimo). Si en cambio arrancas con un valor <b>ya bastante bueno</b> (el que te da un voraz rápido), puedes empezar a descartar ramas cuya cota optimista no supere ese best_v desde el primer nivel, en vez de tener que explorar varios niveles antes de que las podas empiecen a servir de algo."},
+
+{n:40, tag:"Quickselect", correct:"a",
+ text:"¿Qué condición debería cumplirse para garantizar complejidad O(log n) en Quickselect?",
+ opts:{a:"Eso no es posible.", b:"Que se cumpla el teorema de reducción.", c:"Que tras particionar el vector, el elemento buscado coincida con la posición del pivote."},
+ explain:"Cada particionado de Quickselect cuesta al menos O(tamaño del subvector actual), porque tienes que recorrerlo entero para colocar el pivote. Aunque tuvieras la suerte de que el pivote siempre cayera exactamente donde buscas (opción c, que sería el mejor caso), el coste del primer particionado ya es O(n), no O(log n). Por tanto garantizar O(log n) en el caso general <b>no es posible</b> — lo mejor que se puede garantizar de forma determinista es O(n) en el caso promedio/mejor."}
+];
+
+let answered = {};
+
+function render(){
+  const container = document.getElementById('quiz');
+  container.innerHTML = '';
+  questions.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'qcard' + (q.correct === 'ANULADA' ? ' annulled' : '');
+    card.id = 'q'+q.n;
+
+    let optsHtml = '';
+    ['a','b','c'].forEach(letter=>{
+      optsHtml += `<div class="opt" data-letter="${letter}" onclick="selectAnswer(${q.n}, '${letter}')">
+        <span class="letter">${letter.toUpperCase()})</span><span>${q.opts[letter]}</span>
+      </div>`;
+    });
+
+    card.innerHTML = `
+      <div class="qhead">
+        <span class="qnum">${q.n}</span>
+        <div class="qtext">
+          <span class="tag">${q.tag}</span><br>
+          ${q.text}
+        </div>
+      </div>
+      <div class="options">${optsHtml}</div>
+      <div class="feedback" id="fb${q.n}"></div>
+      <div class="explain" id="ex${q.n}"><b>Explicación:</b> ${q.explain}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectAnswer(n, letter){
+  if(answered[n] !== undefined) return; // ya respondida
+  const q = questions.find(x=>x.n===n);
+  const card = document.getElementById('q'+n);
+  const opts = card.querySelectorAll('.opt');
+  const fb = document.getElementById('fb'+n);
+  const ex = document.getElementById('ex'+n);
+
+  answered[n] = letter;
+
+  opts.forEach(o=>{
+    o.classList.add('disabled');
+    if(q.correct !== 'ANULADA' && o.dataset.letter === q.correct){
+      o.classList.add('reveal-correct');
+    }
+  });
+
+  const chosen = card.querySelector(`.opt[data-letter="${letter}"]`);
+
+  if(q.correct === 'ANULADA'){
+    fb.className = 'feedback show info';
+    fb.textContent = 'Pregunta anulada por el profesor: no cuenta ni en positivo ni en negativo.';
+  } else if(letter === q.correct){
+    chosen.classList.add('selected-correct');
+    fb.className = 'feedback show ok';
+    fb.textContent = '¡Correcto!';
+  } else {
+    chosen.classList.add('selected-wrong');
+    fb.className = 'feedback show ko';
+    fb.textContent = `Incorrecto. La respuesta correcta es ${q.correct.toUpperCase()}.`;
+  }
+
+  ex.classList.add('show');
+  updateStats();
+}
+
+function revealAll(){
+  questions.forEach(q=>{
+    if(answered[q.n] === undefined){
+      answered[q.n] = '_revealed_';
+      const card = document.getElementById('q'+q.n);
+      const opts = card.querySelectorAll('.opt');
+      const ex = document.getElementById('ex'+q.n);
+      const fb = document.getElementById('fb'+q.n);
+      opts.forEach(o=>{
+        o.classList.add('disabled');
+        if(q.correct !== 'ANULADA' && o.dataset.letter === q.correct){
+          o.classList.add('reveal-correct');
+        }
+      });
+      ex.classList.add('show');
+      if(q.correct === 'ANULADA'){
+        fb.className = 'feedback show info';
+        fb.textContent = 'Pregunta anulada por el profesor.';
+      }
+    }
+  });
+  updateStats();
+}
+
+function resetAll(){
+  answered = {};
+  render();
+  updateStats();
+}
+
+function updateStats(){
+  let correct=0, wrong=0, answeredCount=0;
+  questions.forEach(q=>{
+    const a = answered[q.n];
+    if(a === undefined) return;
+    if(a === '_revealed_') return;
+    answeredCount++;
+    if(q.correct === 'ANULADA') return;
+    if(a === q.correct) correct++;
+    else wrong++;
+  });
+  document.querySelector('#stat-answered .n').textContent = `${answeredCount}/40`;
+  document.querySelector('#stat-correct .n').textContent = correct;
+  document.querySelector('#stat-wrong .n').textContent = wrong;
+  const score = correct - wrong*0.5;
+  document.querySelector('#stat-score .n').textContent = score.toFixed(1);
+}
+
+render();
+</script>
+
+</body>
+</html>
